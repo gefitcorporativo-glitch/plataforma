@@ -50,6 +50,17 @@ const css=`
 .enc-acts{display:flex;gap:10px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap}
 .enc-acts .esq{margin-right:auto}
 .enc-aviso{background:rgba(224,82,82,.08);border:1px solid rgba(224,82,82,.35);border-radius:10px;padding:10px 12px;font-size:13px;margin-top:12px}
+.enc-at{background:var(--fundo3);border:1px solid var(--borda);border-radius:12px;padding:12px 14px;margin:4px 0 14px}
+.enc-at-t{font-family:'Barlow Condensed',sans-serif;font-size:18px;margin-bottom:6px}
+.enc-at-i{font-size:13.5px;padding:7px 0;border-top:1px solid var(--borda);line-height:1.5}
+.enc-at-i:first-of-type{border-top:none}
+.enc-at-i.r{color:var(--texto)}.enc-at-i.r b{color:var(--vermelho)}.enc-at-i.o b{color:#F0A44B}.enc-at-i.ok{color:var(--verde)}
+.enc-dist{display:inline-block;margin:2px 10px 2px 0;font-size:12.5px;color:var(--texto2)}.enc-dist b{color:var(--texto)}
+.enc-conf{border:1px solid var(--vermelho);background:rgba(224,82,82,.07);border-radius:12px;padding:12px 14px;margin-top:12px;font-size:13.5px;line-height:1.6}
+.enc-conf label{display:flex;gap:8px;align-items:flex-start;margin:6px 0;cursor:pointer}
+.enc-conf input{margin-top:4px;accent-color:var(--vermelho)}
+#kbEncAlerta{display:none;flex-wrap:wrap;gap:6px 16px;align-items:center;background:rgba(224,82,82,.06);border:1px solid rgba(224,82,82,.3);border-radius:12px;padding:10px 14px;margin:-4px 0 14px;font-size:13.5px}
+.fch .enc-at{font-size:15px}.fch .enc-at-i{font-size:15px}
 .enc-res{background:var(--fundo3);border:1px dashed var(--laranja);border-radius:10px;padding:12px;font-size:13.5px;margin-top:12px;line-height:1.6}
 #kbEncBanner{display:none;align-items:center;gap:12px;flex-wrap:wrap;background:rgba(74,159,224,.08);border:1px solid rgba(74,159,224,.35);border-radius:12px;padding:12px 16px;margin-bottom:14px;font-size:14px}
 #kbEncBanner b{color:var(--azul)}
@@ -125,10 +136,11 @@ window.encAtualizarKanban=function(){
     be.style.display=(!trav&&ehGestao()&&kbCampanha&&kbCampanha.status==='ativa')?'':'none';
   }
 };
+(function(){const orig=window.renderKbSummary;if(typeof orig==='function'){window.renderKbSummary=function(){const r=orig.apply(this,arguments);try{encAlertaKanban()}catch(e){}return r}}})();
 window.encVerCard=function(id){
   const c=(kbCards||[]).find(x=>x.id===id);if(!c)return;
   const et=(ETAPAS[c.perfil]||[]).find(e=>e.k===c.etapa_atual);
-  abrirModalGenerico(`<div class="auth-box" style="max-width:440px;text-align:left">
+  abrirModalGenerico(`<div class="auth-box" style="max-width:520px;text-align:left;max-height:88vh;overflow:auto">
     <h3 style="margin-bottom:6px">${esc(c.nome)}</h3>
     <div style="font-size:12.5px;color:var(--texto2);margin-bottom:12px">🔒 Campanha encerrada: só consulta.</div>
     <div style="font-size:14px;line-height:1.8">
@@ -138,7 +150,52 @@ window.encVerCard=function(id){
       ${c.codigo_matricula?`<div>Matrícula: <b>${esc(c.codigo_matricula)}</b></div>`:''}
       ${c.observacoes?`<div style="margin-top:8px;color:var(--texto2)">${esc(c.observacoes)}</div>`:''}
     </div>
+    <div id="encHist">${window.histHtml?histHtml(null):''}</div>
     <button class="btn-primary" style="width:100%;margin-top:16px" onclick="fecharModalGenerico()">Fechar</button></div>`);
+  if(window.histCarregar)histCarregar(id,true).then(l=>{const e=document.getElementById('encHist');if(e)e.innerHTML=histHtml(l)});
+};
+
+/* ---------- pontos de atenção ---------- */
+const COMPROMISSO=['exp_agendada','agendada_matricula','consultoria_agendada','feedback_matricula','exp_iniciada'];
+const tent=c=>Number(c.cadencia_atual)||0;
+// sem 1º contato: ativo, nenhuma tentativa e sem compromisso marcado
+const semContato=c=>c.status==='ativo'&&tent(c)===0&&!COMPROMISSO.includes(c.etapa_atual);
+// parado na 1ª tentativa: ativo, só 1 tentativa e sem compromisso marcado
+const so1=c=>c.status==='ativo'&&tent(c)===1&&!COMPROMISSO.includes(c.etapa_atual);
+function atencao(cards){
+  const sc=cards.filter(semContato),s1=cards.filter(so1);
+  const porC=(arr)=>{const o={};arr.forEach(c=>{const n=nomeConsultora(c.consultora_id)||'Sem consultor(a)';o[n]=(o[n]||0)+1});return Object.entries(o).sort((a,b)=>b[1]-a[1]).map(([nome,qtd])=>({nome,qtd}))};
+  const dist={'0':0,'1':0,'2':0,'3':0,'4+':0};cards.forEach(c=>{const t=tent(c);dist[t>=4?'4+':String(t)]++});
+  const media=cards.length?cards.reduce((a,c)=>a+tent(c),0)/cards.length:0;
+  return{sem_contato:{total:sc.length,por_consultora:porC(sc),nomes:sc.map(c=>({nome:c.nome,consultora:nomeConsultora(c.consultora_id)||''}))},
+    so_1:{total:s1.length,por_consultora:porC(s1),nomes:s1.map(c=>({nome:c.nome,consultora:nomeConsultora(c.consultora_id)||''}))},
+    dist,media:Math.round(media*10)/10};
+}
+const fmtMedia=m=>String(m).replace('.',',');
+function htmlAtencao(a,comNomes){
+  if(!a)return'';
+  const lista=(x)=>comNomes&&x.nomes.length?`<details style="margin-top:6px"><summary style="cursor:pointer;font-size:12.5px;color:var(--azul)">Ver nomes</summary><div style="font-size:12.5px;color:var(--texto2);margin-top:4px;line-height:1.6">${x.nomes.map(n=>esc(n.nome)+' <small>('+esc(n.consultora)+')</small>').join(' · ')}</div></details>`:'';
+  const pc=x=>x.por_consultora.map(o=>`${esc(o.nome)} <b>${o.qtd}</b>`).join(' · ');
+  return `<div class="enc-at">
+    <div class="enc-at-t">⚠️ Pontos de atenção</div>
+    <div class="enc-at-i ${a.sem_contato.total?'r':'ok'}">${a.sem_contato.total?`🔴 <b>${a.sem_contato.total}</b> oportunidade(s) <b>sem o 1º contato</b> da campanha: ${pc(a.sem_contato)}`:'✅ Todas as oportunidades receberam o 1º contato.'}${lista(a.sem_contato)}</div>
+    <div class="enc-at-i ${a.so_1.total?'o':'ok'}">${a.so_1.total?`🟠 <b>${a.so_1.total}</b> <b>parada(s) na 1ª tentativa</b> (só 1 contato e nada depois): ${pc(a.so_1)}`:'✅ Ninguém ficou parado na 1ª tentativa.'}${lista(a.so_1)}</div>
+    <div class="enc-at-i">📞 <b>Tentativas por oportunidade</b> · média <b>${fmtMedia(a.media)}</b> · ${Object.entries(a.dist).map(([k,v])=>`<span class="enc-dist"><b>${v}</b> com ${k} tentativa${k==='1'?'':'s'}</span>`).join('')}</div>
+  </div>`;
+}
+window.encAlertaKanban=function(){
+  let el=document.getElementById('kbEncAlerta');
+  const sum=document.getElementById('kbSummary');if(!sum)return;
+  if(!el){el=document.createElement('div');el.id='kbEncAlerta';sum.parentNode.insertBefore(el,sum.nextSibling)}
+  if(!kbCampanha||encTravada()){el.style.display='none';return}
+  let cs=(kbCards||[]).filter(c=>c.perfil===kbPerfilAtivo);
+  if(typeof kbFiltroConsultor!=='undefined'&&kbFiltroConsultor)cs=cs.filter(c=>c.consultora_id===kbFiltroConsultor);
+  const a=atencao(cs);
+  if(!a.sem_contato.total&&!a.so_1.total){el.style.display='none';return}
+  el.style.display='flex';
+  el.innerHTML=`⚠️ ${a.sem_contato.total?`<span><b style="color:var(--vermelho)">${a.sem_contato.total} sem 1º contato</b>${a.sem_contato.por_consultora.length>1||!ehRestrito()?' ('+a.sem_contato.por_consultora.map(o=>esc(o.nome.split(' ')[0])+' '+o.qtd).join(' · ')+')':''}</span>`:''}
+    ${a.so_1.total?`<span><b style="color:#F0A44B">${a.so_1.total} parada(s) na 1ª tentativa</b>${!ehRestrito()?' ('+a.so_1.por_consultora.map(o=>esc(o.nome.split(' ')[0])+' '+o.qtd).join(' · ')+')':''}</span>`:''}
+    <span style="color:var(--texto2)">média de ${fmtMedia(a.media)} tentativas por oportunidade</span>`;
 };
 
 /* ---------- fotografia ---------- */
@@ -154,20 +211,21 @@ function fotografar(){
     const colunas=etapas.map(e=>({k:e.k,l:e.l,qtd:cs.filter(c=>c.status!=='perdido'&&c.etapa_atual===e.k).length}));
     const porCons={};
     cs.forEach(c=>{const n=nomeConsultora(c.consultora_id)||'Sem consultor(a)';const o=porCons[n]=porCons[n]||{nome:n,total:0,convertidos:0,espera:0,perdidos:0,andamento:0,vendido:0};
-      o.total++;if(c.status==='convertido'){o.convertidos++;o.vendido+=vendaDoCard[c.id]||0}else if(c.status==='espera')o.espera++;else if(c.status==='perdido')o.perdidos++;else o.andamento++});
+      o.total++;if(semContato(c))o.sem_contato=(o.sem_contato||0)+1;if(so1(c))o.so_1=(o.so_1||0)+1;o.tent=(o.tent||0)+tent(c);if(c.status==='convertido'){o.convertidos++;o.vendido+=vendaDoCard[c.id]||0}else if(c.status==='espera')o.espera++;else if(c.status==='perdido')o.perdidos++;else o.andamento++});
     const conv=cs.filter(c=>c.status==='convertido').length;
     perfis[p]={label:PERFIL_LABEL[p]||p,total:cs.length,colunas,
       convertidos:conv,espera:cs.filter(c=>c.status==='espera').length,perdidos:cs.filter(c=>c.status==='perdido').length,
       andamento:cs.filter(c=>c.status!=='convertido'&&c.status!=='espera'&&c.status!=='perdido').length,
       vendido:cs.reduce((s,c)=>s+(vendaDoCard[c.id]||0),0),
-      por_consultora:Object.values(porCons).sort((a,b)=>b.total-a.total)};
+      por_consultora:Object.values(porCons).map(o=>Object.assign(o,{sem_contato:o.sem_contato||0,so_1:o.so_1||0,media:o.total?Math.round((o.tent||0)/o.total*10)/10:0})).sort((a,b)=>b.total-a.total),
+      atencao:atencao(cs)};
   });
   const tot=Object.values(perfis).reduce((o,p)=>{o.total+=p.total;o.convertidos+=p.convertidos;o.espera+=p.espera;o.perdidos+=p.perdidos;o.andamento+=p.andamento;o.vendido+=p.vendido;return o},{total:0,convertidos:0,espera:0,perdidos:0,andamento:0,vendido:0});
   const invest=Number(kbCampanha.investimento_trafego)||0;
   const leads=(perfis.leads&&perfis.leads.total)||0;
   return{versao:1,em:Date.now(),por_id:sessao.id||null,por_nome:sessao.nome||'',
     campanha:{nome:kbCampanha.nome,mes_referencia:kbCampanha.mes_referencia,inicio:kbCampanha.created_at||null},
-    totais:tot,investimento:invest,cpl:leads&&invest?invest/leads:null,roas:invest?tot.vendido/invest:null,
+    totais:tot,atencao:atencao(cards),confirmacao:null,investimento:invest,cpl:leads&&invest?invest/leads:null,roas:invest?tot.vendido/invest:null,
     perfis,cards:cards.map(c=>({id:c.id,nome:c.nome,perfil:c.perfil,etapa:c.status==='perdido'?'perdido':c.etapa_atual,status:c.status,consultora:nomeConsultora(c.consultora_id)||''})),
     envios:[]};
 }
@@ -227,19 +285,26 @@ function htmlFoto(f,compacto){
     <div class="enc-kpi"><b>${t.andamento}</b><span>Em andamento</span></div>
     <div class="enc-kpi"><b style="color:var(--texto2)">${t.espera}</b><span>Cadência futura</span></div>
     <div class="enc-kpi"><b style="color:var(--vermelho)">${t.perdidos}</b><span>Perdas</span></div></div>
+  ${htmlAtencao(f.atencao,true)}
   ${Object.values(f.perfis).filter(p=>p.total).map(p=>`<div class="enc-perfil">${esc(p.label)} · ${p.total}</div>
     <table class="enc-tab"><thead><tr><th>Coluna</th><th>Cards</th></tr></thead><tbody>
     ${p.colunas.map(c=>`<tr><td>${esc(c.l)}</td><td><b>${c.qtd}</b></td></tr>`).join('')}<tr><td>Perdas</td><td><b>${p.perdidos}</b></td></tr></tbody></table>
     ${compacto?'':''}
-    <table class="enc-tab" style="margin-top:10px"><thead><tr><th>Consultor(a)</th><th>Total</th><th>Convertidos</th><th>Em andamento</th><th>Cadência futura</th><th>Perdas</th><th>Vendido</th></tr></thead><tbody>
-    ${p.por_consultora.map(o=>`<tr><td>${esc(o.nome)}</td><td>${o.total}</td><td style="color:var(--verde)"><b>${o.convertidos}</b> <small style="color:var(--texto2)">${o.total?Math.round(o.convertidos/o.total*100):0}%</small></td><td>${o.andamento}</td><td>${o.espera}</td><td>${o.perdidos}</td><td>${brl(o.vendido)}</td></tr>`).join('')}</tbody></table>`).join('')}`;
+    <table class="enc-tab" style="margin-top:10px"><thead><tr><th>Consultor(a)</th><th>Total</th><th>Convertidos</th><th>Em andamento</th><th>Cadência futura</th><th>Perdas</th><th>Sem contato</th><th>Só 1 tentativa</th><th>Média tentativas</th><th>Vendido</th></tr></thead><tbody>
+    ${p.por_consultora.map(o=>`<tr><td>${esc(o.nome)}</td><td>${o.total}</td><td style="color:var(--verde)"><b>${o.convertidos}</b> <small style="color:var(--texto2)">${o.total?Math.round(o.convertidos/o.total*100):0}%</small></td><td>${o.andamento}</td><td>${o.espera}</td><td>${o.perdidos}</td><td style="${o.sem_contato?'color:var(--vermelho);font-weight:700':''}">${o.sem_contato||0}</td><td style="${o.so_1?'color:#F0A44B;font-weight:700':''}">${o.so_1||0}</td><td>${fmtMedia(o.media||0)}</td><td>${brl(o.vendido)}</td></tr>`).join('')}</tbody></table>`).join('')}`;
 }
 function render(){
   const ov=abrirOv();
   let corpo='',acts='';
   const nSel=E.sel.size;
   if(E.passo===1){
-    corpo=`<div class="enc-sub">Esta é a fotografia da campanha agora. Ao encerrar, ela fica salva assim e não pode mais ser editada. Depois você abre o fechamento quando quiser, na TV ou em PDF.</div>${htmlFoto(E.foto)}`;
+    const sc=E.foto.atencao.sem_contato.total,cf=E.conf||{};
+    corpo=`<div class="enc-sub">Esta é a fotografia da campanha agora. Ao encerrar, ela fica salva assim e não pode mais ser editada. Depois você abre o fechamento quando quiser, na TV ou em PDF.</div>${htmlFoto(E.foto)}
+      ${sc?`<div class="enc-conf"><b>🔴 Confirmação obrigatória:</b> ${sc} oportunidade(s) não receberam o 1º contato desta campanha. O que aconteceu?
+        <label><input type="radio" name="encconf" ${cf.tipo==='erro'?'checked':''} onchange="encConf('tipo','erro')"> Foi <b>erro de lançamento</b> (o contato foi feito, mas não foi registrado)</label>
+        <label><input type="radio" name="encconf" ${cf.tipo==='sem_contato'?'checked':''} onchange="encConf('tipo','sem_contato')"> Essas pessoas <b>realmente não foram contatadas</b></label>
+        <textarea class="enc-fi" rows="2" placeholder="Observação (obrigatória): o que aconteceu e o que muda na próxima campanha" oninput="encConf('obs',this.value)">${esc(cf.obs||'')}</textarea>
+        <small style="color:var(--texto2)">Essa resposta fica gravada no fechamento.</small></div>`:''}`;
     acts=`<button class="btn-gh esq" onclick="encFechar()">Cancelar</button><button class="btn-primary" onclick="encIr(2)">Próximo: cards que seguem →</button>`;
   }
   if(E.passo===2){
@@ -271,6 +336,7 @@ function render(){
       ${E.modo==='encerrar'?`🏁 <b>Encerrar "${esc(kbCampanha.nome)}"</b> e salvar o fechamento (${E.foto.totais.total} oportunidades, ${E.foto.totais.convertidos} convertidos, ${brl(E.foto.totais.vendido)} vendidos).<br>🔒 A campanha fica travada: só consulta.<br>`:''}
       ${nSel?`📤 Enviar <b>${nSel}</b> card(s) para ${dest}, ${E.entrada==='manter'?'<b>na mesma coluna</b> em que estão':'<b>começando na primeira coluna</b>'}.`:'📌 Nenhum card será enviado: todos ficam nesta campanha, como histórico.'}
       </div>
+      ${E.modo==='encerrar'&&E.foto.confirmacao?`<div class="enc-aviso">🔴 Registrado no fechamento: ${E.foto.atencao.sem_contato.total} sem 1º contato · ${E.foto.confirmacao.tipo==='erro'?'erro de lançamento':'não foram contatadas'} · "${esc(E.foto.confirmacao.obs)}"</div>`:''}
       ${E.modo==='encerrar'?'<div class="enc-aviso">⚠️ Encerrar não tem volta pelo sistema. Confira antes de confirmar.</div>':''}`;
     acts=`<button class="btn-gh esq" onclick="encIr(${nSel?3:2})">← Voltar</button><button class="btn-primary" id="enc-ok" onclick="encConfirmar()">${E.modo==='encerrar'?'🏁 Encerrar campanha':'📤 Enviar cards'}</button>`;
   }
@@ -279,8 +345,15 @@ function render(){
   ov.querySelectorAll('input[data-parcial]').forEach(i=>i.indeterminate=true);
 }
 window.E_set=function(k,v){E[k]=v};
+window.encConf=function(k,v){E.conf=Object.assign({},E.conf||{},{[k]:v})};
 window.encSet=function(k,v){E[k]=v;render()};
 window.encIr=function(p){
+  if(E.modo==='encerrar'&&E.passo===1&&p===2&&E.foto.atencao.sem_contato.total){
+    const cf=E.conf||{};
+    if(!cf.tipo){toast('Responda o que aconteceu com quem ficou sem o 1º contato.',true);return}
+    if(!String(cf.obs||'').trim()){toast('Escreva a observação sobre quem ficou sem o 1º contato.',true);return}
+    E.foto.confirmacao={tipo:cf.tipo,obs:String(cf.obs).trim(),por_nome:sessao.nome||'',em:Date.now()};
+  }
   if(p===4&&E.passo===3&&E.sel.size){
     if(E.destino==='nova'){const n=(document.getElementById('enc-nome')||{}).value;E.novaNome=(n!=null?n:E.novaNome).trim();if(!E.novaNome){toast('Dê um nome para a nova campanha.',true);return}const m=(document.getElementById('enc-mes')||{}).value;if(m)E.novaMes=m;if(!E.novaMes){toast('Escolha o mês de referência.',true);return}}
     if(E.destino==='existente'&&!E.existente){toast('Escolha a campanha de destino.',true);return}
@@ -363,12 +436,13 @@ window.encVerFechamento=function(camp){
       <div class="fch-kpi"><b style="color:var(--vermelho)">${t.perdidos}</b><span>Perdas</span></div>
       ${f.investimento?`<div class="fch-kpi"><b style="font-size:30px;padding-top:12px">${f.roas!=null?f.roas.toFixed(2).replace('.',',')+'x':'-'}</b><span>ROAS · invest. ${brl(f.investimento)}</span></div>`:''}
     </div>
+    ${f.atencao?`<div class="fch-bloco">${htmlAtencao(f.atencao,true)}${f.confirmacao?`<div class="enc-aviso" style="margin-top:10px">📝 <b>Justificativa registrada no encerramento</b> (${esc(f.confirmacao.por_nome||'')}, ${dataBR(f.confirmacao.em)}): ${f.confirmacao.tipo==='erro'?'foi <b>erro de lançamento</b>':'essas pessoas <b>não foram contatadas</b>'}. "${esc(f.confirmacao.obs)}"</div>`:''}</div>`:''}
     ${Object.values(f.perfis).filter(p=>p.total).map(p=>`<div class="fch-bloco"><h2>${esc(p.label)} · como terminou cada coluna</h2>
       ${p.colunas.map(x=>`<div class="fch-bar"><span>${esc(x.l)}</span><span class="t"><i class="${x.k==='convertido'?'v':(x.k==='cadencia_futura'?'c':'')}" style="width:${x.qtd/max*100}%"></i></span><b>${x.qtd}</b></div>`).join('')}
       <div class="fch-bar"><span>Perdas</span><span class="t"><i class="r" style="width:${p.perdidos/max*100}%"></i></span><b>${p.perdidos}</b></div></div>
       <div class="fch-bloco"><h2>${esc(p.label)} · resultado por consultor(a)</h2>
-      <table class="enc-tab"><thead><tr><th>Consultor(a)</th><th>Oportunidades</th><th>Convertidos</th><th>Conversão</th><th>Em andamento</th><th>Cadência futura</th><th>Perdas</th><th>Vendido</th></tr></thead><tbody>
-      ${p.por_consultora.map(o=>`<tr><td><b>${esc(o.nome)}</b></td><td>${o.total}</td><td style="color:var(--verde)"><b>${o.convertidos}</b></td><td>${o.total?Math.round(o.convertidos/o.total*100):0}%</td><td>${o.andamento}</td><td>${o.espera}</td><td>${o.perdidos}</td><td>${brl(o.vendido)}</td></tr>`).join('')}</tbody></table></div>`).join('')}
+      <table class="enc-tab"><thead><tr><th>Consultor(a)</th><th>Oportunidades</th><th>Convertidos</th><th>Conversão</th><th>Em andamento</th><th>Cadência futura</th><th>Perdas</th><th>Sem contato</th><th>Só 1 tentativa</th><th>Média tentativas</th><th>Vendido</th></tr></thead><tbody>
+      ${p.por_consultora.map(o=>`<tr><td><b>${esc(o.nome)}</b></td><td>${o.total}</td><td style="color:var(--verde)"><b>${o.convertidos}</b></td><td>${o.total?Math.round(o.convertidos/o.total*100):0}%</td><td>${o.andamento}</td><td>${o.espera}</td><td>${o.perdidos}</td><td style="${o.sem_contato?'color:var(--vermelho);font-weight:700':''}">${o.sem_contato||0}</td><td style="${o.so_1?'color:#F0A44B;font-weight:700':''}">${o.so_1||0}</td><td>${fmtMedia(o.media||0)}</td><td>${brl(o.vendido)}</td></tr>`).join('')}</tbody></table></div>`).join('')}
     ${(f.envios||[]).length?`<div class="fch-bloco"><h2>Para onde foram os cards</h2>${f.envios.map(e=>`<div style="font-size:15px;margin:6px 0">📤 <b>${e.qtd}</b> card(s) seguiram para <b>"${esc(e.destino_nome)}"</b> em ${dataBR(e.em)} (${e.entrada==='manter'?'na mesma coluna':'começando na primeira coluna'}): ${e.colunas.map(x=>esc(x.label)+' '+x.qtd).join(' · ')}</div>`).join('')}</div>`:''}
     <div class="fch-rod">Fotografia salva no encerramento. Os números não mudam depois.</div></div>`;
   ov.style.display='block';

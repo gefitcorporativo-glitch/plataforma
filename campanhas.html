@@ -3266,7 +3266,7 @@ async function registrarContatoCard(){
     if(interacaoHojeAtual){
       await fetch(`${SB_URL}/rest/v1/campanha_interacoes?id=eq.${interacaoHojeAtual.id}`,{method:'PATCH',headers:H,body:JSON.stringify({resultado:resultadoCSV,nota})});
     }else{
-      await sbPost('campanha_interacoes',{card_id:c.id,data:new Date().toISOString().slice(0,10),canal:scriptsDoPerfil(c.perfil)[c.cadencia_atual]?.tipo||'',tentativa_numero:c.cadencia_atual+1,resultado:resultadoCSV,nota,consultora_id:c.consultora_id,created_at:Date.now()});
+      await sbPost('campanha_interacoes',{card_id:c.id,data:new Date().toISOString().slice(0,10),canal:scriptsDoPerfil(c.perfil)[c.cadencia_atual]?.tipo||'',tentativa_numero:c.cadencia_atual+1,resultado:resultadoCSV,nota,registrado_por:(sessao&&sessao.nome)||null,consultora_id:c.consultora_id,created_at:Date.now()});
     }
     const patch={proxima_acao_data:proximaData,updated_at:Date.now()};
     if(ehNovoRegistroHoje){
@@ -3349,7 +3349,7 @@ async function registrarCompromissoCard(){
     if(interacaoHojeAtual){
       await fetch(`${SB_URL}/rest/v1/campanha_interacoes?id=eq.${interacaoHojeAtual.id}`,{method:'PATCH',headers:H,body:JSON.stringify({resultado:resultadoCSV,nota,treinador_id:treinadorId})});
     }else{
-      await sbPost('campanha_interacoes',{card_id:c.id,data:new Date().toISOString().slice(0,10),canal:'compromisso',tentativa_numero:null,resultado:resultadoCSV,nota,consultora_id:c.consultora_id,treinador_id:treinadorId,created_at:Date.now()});
+      await sbPost('campanha_interacoes',{card_id:c.id,data:new Date().toISOString().slice(0,10),canal:'compromisso',tentativa_numero:null,resultado:resultadoCSV,nota,registrado_por:(sessao&&sessao.nome)||null,consultora_id:c.consultora_id,treinador_id:treinadorId,created_at:Date.now()});
     }
     const patch={updated_at:Date.now()};
     if(precisaNovaData){patch.data_agendamento=novaData;patch.hora_agendamento=novaHora;}
@@ -4188,5 +4188,6 @@ const TOUR_CAMP={id:'campanhas-consultora',passos:[
 window.addEventListener('load',()=>{if(window.GFTour&&!/treinador/.test(document.body.className)){GFTour.botao(TOUR_CAMP);}});
 </script>
 <script src="campanhas-encerramento.js"></script>
+<script src="campanhas-historico.js"></script>
 </body>
 </html>
