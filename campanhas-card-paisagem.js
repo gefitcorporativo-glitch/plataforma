@@ -93,6 +93,7 @@ window.pcMudarEtapa=function(){
 };
 
 function abasScripts(c,col2){
+  if(typeof scriptsDoPerfil!=='function'||typeof textoScript!=='function')return;
   const box=col2.querySelector('.at-script-box');const prox=col2.querySelector('.at-proxima');
   if(!box||!prox||!/Tentativa/.test(prox.textContent))return; // só no modo cadência
   const scripts=scriptsDoPerfil(c.perfil);const sug=c.cadencia_atual;
