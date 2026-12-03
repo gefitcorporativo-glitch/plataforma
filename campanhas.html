@@ -938,6 +938,7 @@ function renderGridCampanhas(){
       <div class="cmeta">${c.mes_referencia} · R$${(c.investimento_trafego||0).toLocaleString('pt-BR')} investido</div>
       <div class="camp-perfis">${(c.perfis||[]).filter(p=>!ehTreinador()||p==='sucesso_cliente').map(p=>`<span class="ptag ptag-${p}">${PERFIL_LABEL[p]||p}</span>`).join('')}</div>
       ${c.status==='planejamento'?'<div style="margin-top:8px;font-size:12px;color:var(--laranja)">↻ Clique para continuar o upload</div>':''}
+      ${c.status==='encerrada'&&c.fechamento?`<div style="margin-top:8px;font-size:12.5px" onclick="event.stopPropagation()"><button class="btn-gh" style="padding:5px 10px;font-size:12px" onclick="encVerFechamentoPorId('${c.id}')">🏁 Ver fechamento</button> <span style="color:var(--texto2)">${c.fechamento.totais.convertidos} de ${c.fechamento.totais.total} convertidos</span></div>`:''}
     </div>`).join('');
 }
 
@@ -2344,6 +2345,7 @@ function trocarPerfilKanban(perfil){
   document.getElementById('btnAtribuirCarteira').style.display=ehRestrito()?'none':'inline-flex';
   renderKanbanBoard();
   renderKbSummary();
+  if(window.encAtualizarKanban)encAtualizarKanban();
 }
 function nomeConsultora(id){const c=consultoras.find(x=>x.id===id);return c?c.nome:'-';}
 
@@ -2395,7 +2397,7 @@ function renderKbSummary(){
   const roas=invest>0?(receitaConvertidos/invest):0;
 
   const inicio=kbCampanha.created_at?new Date(kbCampanha.created_at).toLocaleDateString('pt-BR'):'-';
-  const fim=kbCampanha.status==='encerrada'?(kbCampanha.updated_at?new Date(kbCampanha.updated_at).toLocaleDateString('pt-BR'):'-'):'Em andamento';
+  const fim=kbCampanha.status==='encerrada'?((kbCampanha.encerrada_em||kbCampanha.updated_at)?new Date(Number(kbCampanha.encerrada_em||kbCampanha.updated_at)).toLocaleDateString('pt-BR'):'-'):'Em andamento';
 
   // Quebra objetiva por consultor(a), só visível pra gestor(a)/admin (consultor(a) já vê
   // só os próprios cards, não precisa da comparação).
@@ -2479,7 +2481,7 @@ function renderKbCard(c){
   const badgeCadencia=ETAPAS_COMPROMISSO.includes(c.etapa_atual)?'📅':`${c.cadencia_atual}/${totCard}`;
   const perfilBadge=(ehEspacoGefit()&&tagsConfig)?((c.tags&&c.tags.modelo&&tagLabel('modelo',c.tags.modelo))?`<span class="kperfil" style="font-size:10px">${tagLabel('modelo',c.tags.modelo)}</span>`:''):(c.perfil_qualificacao?`<span class="kperfil kperfil-${c.perfil_qualificacao}">${c.perfil_qualificacao}%</span>`:'');
   return `
-    <div class="kb-card ${PTAG_CLASS[c.perfil]}-b" draggable="true" data-id="${c.id}"
+    <div class="kb-card ${PTAG_CLASS[c.perfil]}-b" draggable="${window.encTravada&&encTravada()?'false':'true'}" data-id="${c.id}"
          ondragstart="onDragStartCard(event,'${c.id}')" ondragend="onDragEndCard(event)"
          onclick="abrirCardModal('${c.id}')">
       <h5>${c.nome}${perfilBadge}</h5>
@@ -2615,6 +2617,7 @@ async function abrirRecebimentoAvulso(){
 async function onDropCard(ev,novaEtapa){
   ev.preventDefault();
   ev.currentTarget.classList.remove('drag-over');
+  if(window.encTravada&&encTravada()){toast('Campanha encerrada: os cards não podem ser movidos.',true);dragCardId=null;return;}
   if(!dragCardId)return;
   let data=null,hora=null;
   if(ETAPAS_QUE_PEDEM_DATA.includes(novaEtapa)){
@@ -2929,6 +2932,7 @@ let interacaoHojeAtual=null; // registro de hoje já existente pra esse card (se
 let modoScriptCompromisso='confirmacao'; // 'confirmacao' ou 'reconexao', só usado em Modo Compromisso
 
 async function abrirCardModal(cardId){
+  if(window.encTravada&&encTravada()){encVerCard(cardId);return;} // campanha encerrada: só consulta
   cardAberto=kbCards.find(c=>c.id===cardId);
   if(!cardAberto)return;
   acaoConfirmadaNesteCard=(cardAberto.status!=='ativo'); // só trava quando o card está ativo
@@ -4183,5 +4187,6 @@ const TOUR_CAMP={id:'campanhas-consultora',passos:[
  {el:'.btn-primary',t:'Lead novo',x:'Chegou alguém novo? <b>Passo 1:</b> cadastre no SCA. <b>Passo 2:</b> adicione aqui no Kanban e marque que já fez o SCA. Depois é só seguir a cadência.'}]};
 window.addEventListener('load',()=>{if(window.GFTour&&!/treinador/.test(document.body.className)){GFTour.botao(TOUR_CAMP);}});
 </script>
+<script src="campanhas-encerramento.js"></script>
 </body>
 </html>
