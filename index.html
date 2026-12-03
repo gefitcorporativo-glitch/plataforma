@@ -5,6 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Hub de Gestão | GeFit</title>
+<script src="tema.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
 <script>window.ACADEMIA_CFG={nome:"Academia Modelo",presente:"o mapeamento completo da sua saúde + uma consultoria com um treinador",cor:"#B3F400",corT:"#002E82",corTexto:"#0B1222",escuro:"#0B1222",fundo:"#F4F6FB"};</script>
 <script src="ferramentas-academia.js"></script>
@@ -2456,7 +2457,7 @@ function renderPainel(a){
   if(evolChart)evolChart.destroy();
   const byDia={};for(let d=1;d<=21;d++)byDia[d]=0;
   regs.forEach(r=>{if(!r.funis)return;const m=Object.values(r.funis).reduce((s,fd)=>s+(fd.convertidos||0),0);byDia[r.dia]=(byDia[r.dia]||0)+m});
-  evolChart=new Chart(document.getElementById('ch-evol'),{type:'bar',data:{labels:Array.from({length:21},(_,i)=>`D${i+1}`),datasets:[{label:'Matrículas',data:Array.from({length:21},(_,i)=>byDia[i+1]),backgroundColor:'rgba(179,244,0,0.55)',borderColor:'#B3F400',borderWidth:1,borderRadius:3}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{color:'#666',font:{size:9}},grid:{color:'rgba(255,255,255,0.04)'}},y:{ticks:{color:'#666',precision:0},grid:{color:'rgba(255,255,255,0.04)'},beginAtZero:true}}}});
+  evolChart=new Chart(document.getElementById('ch-evol'),{type:'bar',data:{labels:Array.from({length:21},(_,i)=>`D${i+1}`),datasets:[{label:'Matrículas',data:Array.from({length:21},(_,i)=>byDia[i+1]),backgroundColor:'rgba(179,244,0,0.55)',borderColor:'#B3F400',borderWidth:1,borderRadius:3}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{color:'#666',font:{size:9}},grid:{color:pfCor('grade')}},y:{ticks:{color:'#666',precision:0},grid:{color:pfCor('grade')},beginAtZero:true}}}});
   renderPainelFunis();
 }
 
@@ -3044,7 +3045,7 @@ function renderRanking(){
   el.innerHTML=all.map((c,i)=>`<div class="rank-item"><div class="rank-pos ${pc[i]||'rest'}">${i+1}</div><div><div class="rank-nm">${c.nome}</div>${isAdmin()?`<div class="rank-ac">${c.academia}</div>`:''}</div><div class="rank-bw"><div class="rank-bar" style="width:${Math.round(c.mat/maxMat*100)}%"></div></div><div style="font-size:10px;color:var(--td);min-width:44px;text-align:right">${c.mat}${c.meta_tipo!=='treino'?'/'+c.meta:''}</div><div class="rank-val">${c.mat}</div></div>`).join('');
   if(rankChart)rankChart.destroy();
   const wrap=document.getElementById('ch-rank-wrap');wrap.style.height=Math.max(180,all.length*44+60)+'px';
-  rankChart=new Chart(document.getElementById('ch-rank'),{type:'bar',data:{labels:all.map(c=>c.nome.split(' ')[0]),datasets:[{label:'Matrículas',data:all.map(c=>c.mat),backgroundColor:all.map((_,i)=>i===0?'#B3F400':'rgba(179,244,0,0.38)'),borderRadius:4},{label:'Meta',data:all.map(c=>c.meta_tipo==='treino'?0:c.meta),backgroundColor:'rgba(255,255,255,0.07)',borderColor:'rgba(255,255,255,0.18)',borderWidth:1,borderRadius:4}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{color:'#666'},grid:{color:'rgba(255,255,255,0.04)'}},y:{ticks:{color:'#666',precision:0},grid:{color:'rgba(255,255,255,0.04)'},beginAtZero:true}}}});
+  rankChart=new Chart(document.getElementById('ch-rank'),{type:'bar',data:{labels:all.map(c=>c.nome.split(' ')[0]),datasets:[{label:'Matrículas',data:all.map(c=>c.mat),backgroundColor:all.map((_,i)=>i===0?'#B3F400':'rgba(179,244,0,0.38)'),borderRadius:4},{label:'Meta',data:all.map(c=>c.meta_tipo==='treino'?0:c.meta),backgroundColor:'rgba(255,255,255,0.07)',borderColor:'rgba(255,255,255,0.18)',borderWidth:1,borderRadius:4}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{color:'#666'},grid:{color:pfCor('grade')}},y:{ticks:{color:'#666',precision:0},grid:{color:pfCor('grade')},beginAtZero:true}}}});
 }
 
 // ══ ADMIN PANEL ══
@@ -3098,7 +3099,7 @@ async function renderAdminPanel(){
   if(acsChart)acsChart.destroy();
   const sorted=entries.map(([,a])=>({nome:a.nome.split(' ')[0],mat:acMat(a)})).sort((x,y)=>y.mat-x.mat);
   const wrap=document.getElementById('ch-acs-wrap');wrap.style.height=Math.max(180,sorted.length*44+60)+'px';
-  acsChart=new Chart(document.getElementById('ch-acs'),{type:'bar',data:{labels:sorted.map(x=>x.nome),datasets:[{label:'Matrículas',data:sorted.map(x=>x.mat),backgroundColor:sorted.map((_,i)=>i===0?'#B3F400':'rgba(179,244,0,0.4)'),borderRadius:4}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{color:'#666'},grid:{color:'rgba(255,255,255,0.04)'}},y:{ticks:{color:'#666',precision:0},grid:{color:'rgba(255,255,255,0.04)'},beginAtZero:true}}}});
+  acsChart=new Chart(document.getElementById('ch-acs'),{type:'bar',data:{labels:sorted.map(x=>x.nome),datasets:[{label:'Matrículas',data:sorted.map(x=>x.mat),backgroundColor:sorted.map((_,i)=>i===0?'#B3F400':'rgba(179,244,0,0.4)'),borderRadius:4}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{color:'#666'},grid:{color:pfCor('grade')}},y:{ticks:{color:'#666',precision:0},grid:{color:pfCor('grade')},beginAtZero:true}}}});
 }
 
 // ══ CONTRATO / ASSINATURA (controle manual, versão MVP) ══
@@ -4321,10 +4322,10 @@ async function carregarRetencao(){
   chRtRenov=new Chart(document.getElementById('ch-rt-renov'),{type:'bar',data:{
     labels:['Ciclo do mês ('+(plan?.ciclo_renovacao_dias||90)+' dias)'],
     datasets:[
-      {label:'A renovar',data:[plan?.a_renovar||0],backgroundColor:'rgba(255,255,255,.12)'},
+      {label:'A renovar',data:[plan?.a_renovar||0],backgroundColor:pfCor('neutro')},
       {label:'Renovados (encarteirados)',data:[plan?.renovados_encarteirados||0],backgroundColor:'#22c55e'},
       {label:'Renovados (não encarteirados)',data:[plan?.renovados_nao_encarteirados||0],backgroundColor:'#f59e0b'}
-    ]},options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{color:'#999',boxWidth:10,font:{size:10}}}},scales:{x:{ticks:{color:'#666'},grid:{color:'rgba(255,255,255,.04)'}},y:{ticks:{color:'#666'},grid:{display:false}}}}});
+    ]},options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{color:'#999',boxWidth:10,font:{size:10}}}},scales:{x:{ticks:{color:'#666'},grid:{color:pfCor('grade')}},y:{ticks:{color:'#666'},grid:{display:false}}}}});
 
   // Carteira por treinador
   document.getElementById('rt-carteira').innerHTML=treins.map(t=>{
@@ -4350,9 +4351,9 @@ async function carregarRetencao(){
   chRtExp=new Chart(document.getElementById('ch-rt-exp'),{type:'bar',data:{
     labels:treins.map(t=>t.nome.split(' ')[0]),
     datasets:[
-      {label:'Atendidas',data:treins.map(t=>exps.filter(e=>e.treinador_id===t.id).length),backgroundColor:'rgba(255,255,255,.12)'},
+      {label:'Atendidas',data:treins.map(t=>exps.filter(e=>e.treinador_id===t.id).length),backgroundColor:pfCor('neutro')},
       {label:'Convertidas',data:treins.map(t=>exps.filter(e=>e.treinador_id===t.id&&e.status==='convertida').length),backgroundColor:'#22c55e'}
-    ]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{color:'#999',boxWidth:10,font:{size:10}}}},scales:{x:{ticks:{color:'#666'},grid:{display:false}},y:{ticks:{color:'#666'},grid:{color:'rgba(255,255,255,.04)'},beginAtZero:true}}}});
+    ]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{color:'#999',boxWidth:10,font:{size:10}}}},scales:{x:{ticks:{color:'#666'},grid:{display:false}},y:{ticks:{color:'#666'},grid:{color:pfCor('grade')},beginAtZero:true}}}});
 }
 
 // ══════════════════════════════════════
@@ -4416,7 +4417,7 @@ async function carregarGeral(){
     const mesesLbl=['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'].slice(0,idxMesAtual+1);
     const dadosMes=vendidoPorMes.slice(0,idxMesAtual+1);
     if(chGeFat)chGeFat.destroy();
-    chGeFat=new Chart(document.getElementById('ch-ge-fat'),{type:'line',data:{labels:mesesLbl,datasets:[{label:'Vendido',data:dadosMes,borderColor:'#B3F400',backgroundColor:'rgba(179,244,0,.15)',fill:true,tension:.3}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{color:'#666'},grid:{color:'rgba(255,255,255,.04)'}},y:{ticks:{color:'#666'},grid:{color:'rgba(255,255,255,.04)'},beginAtZero:true}}}});
+    chGeFat=new Chart(document.getElementById('ch-ge-fat'),{type:'line',data:{labels:mesesLbl,datasets:[{label:'Vendido',data:dadosMes,borderColor:'#B3F400',backgroundColor:'rgba(179,244,0,.15)',fill:true,tension:.3}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{color:'#666'},grid:{color:pfCor('grade')}},y:{ticks:{color:'#666'},grid:{color:pfCor('grade')},beginAtZero:true}}}});
 
     // ---- Planos vendidos (contagem por tipo, todos ativos) ----
     const tipoLbl={anual:'Anual',semestral:'Semestral',trimestral:'Trimestral',mensal:'Mensal',recorrencia:'Recorrência',especial:'Especial',outros:'Outros'};
@@ -4436,9 +4437,9 @@ async function carregarGeral(){
     if(chGeDespesas)chGeDespesas.destroy();
     const catsD=(despesas||[]).map(d=>d.categoria);
     chGeDespesas=new Chart(document.getElementById('ch-ge-despesas'),{type:'bar',data:{labels:catsD.length?catsD:['Sem dados'],datasets:[
-      {label:'Meta',data:(despesas||[]).map(d=>d.meta_mensal||0),backgroundColor:'rgba(255,255,255,.12)'},
+      {label:'Meta',data:(despesas||[]).map(d=>d.meta_mensal||0),backgroundColor:pfCor('neutro')},
       {label:'Realizado',data:(despesas||[]).map(d=>d.realizado_mensal||0),backgroundColor:'#B3F400'}
-    ]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{color:'#999',boxWidth:10,font:{size:10}}}},scales:{x:{ticks:{color:'#666',font:{size:10}},grid:{display:false}},y:{ticks:{color:'#666'},grid:{color:'rgba(255,255,255,.04)'},beginAtZero:true}}}});
+    ]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{color:'#999',boxWidth:10,font:{size:10}}}},scales:{x:{ticks:{color:'#666',font:{size:10}},grid:{display:false}},y:{ticks:{color:'#666'},grid:{color:pfCor('grade')},beginAtZero:true}}}});
 
     // ---- NPS ----
     const geral=(npsRows||[]).filter(n=>n.tipo==='geral');

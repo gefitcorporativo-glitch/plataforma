@@ -14,6 +14,7 @@ const st=document.createElement('style');st.textContent=`
 .hist-it{display:grid;grid-template-columns:44px 1fr;gap:10px;padding:9px 0;border-bottom:1px dashed var(--borda)}
 .hist-it:last-child{border-bottom:none}
 .hist-n{width:40px;height:40px;border-radius:50%;background:var(--fundo3);border:1px solid var(--borda);display:flex;align-items:center;justify-content:center;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:14px;color:var(--laranja)}
+.hist-n.cp{width:26px;height:26px;margin:7px 0 0 14px;font-size:13px;color:var(--texto2)}
 .hist-n.c{color:var(--azul);font-size:16px}
 .hist-l1{font-size:13px;color:var(--texto2)}.hist-l1 b{color:var(--texto)}
 .hist-l2{font-size:13.5px;margin-top:2px}
@@ -38,13 +39,16 @@ function dataBR(d,ms){
 function hora(ms){try{return ms?new Date(Number(ms)).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}):''}catch(e){return''}}
 window.histHtml=function(lista){
   if(!lista)return `<div class="hist"><h4>📜 Histórico de contatos</h4><div class="hist-vazio">Carregando...</div></div>`;
-  const tent=lista.filter(i=>i.canal!=='compromisso').length;
+  // Vários contatos no mesmo dia: o 1º conta a tentativa, os seguintes são complemento dela
+  const chave=i=>i.data+'|'+(i.tentativa_numero||'');
+  const tent=new Set(lista.filter(i=>i.canal!=='compromisso').map(chave)).size;
+  const compl=i=>i.canal!=='compromisso'&&i.tentativa_numero&&lista.some(o=>o!==i&&o.canal!=='compromisso'&&chave(o)===chave(i)&&Number(o.created_at||0)<Number(i.created_at||0));
   return `<div class="hist"><h4>📜 Histórico de contatos <small>${lista.length?`${tent} tentativa(s)${lista.length>tent?' · '+(lista.length-tent)+' registro(s) de compromisso':''}`:''}</small></h4>
-    ${lista.length?lista.map(i=>{const comp=i.canal==='compromisso';
+    ${lista.length?lista.map(i=>{const comp=i.canal==='compromisso';const cp=compl(i);
       const acoes=String(i.resultado||'').split(',').filter(Boolean).map(rotulo);
       const q=quem(i);
-      return `<div class="hist-it"><div class="hist-n ${comp?'c':''}">${comp?'📅':(i.tentativa_numero?i.tentativa_numero+'ª':'•')}</div><div>
-        <div class="hist-l1"><b>${dataBR(i.data,i.created_at)}</b>${hora(i.created_at)?' às '+hora(i.created_at):''}${q?' · por <b>'+esc(q)+'</b>':''}${!comp&&i.canal?' · '+esc(i.canal):''}${comp?' · compromisso':''}</div>
+      return `<div class="hist-it"><div class="hist-n ${comp?'c':''} ${cp?'cp':''}">${comp?'📅':(cp?'+':(i.tentativa_numero?i.tentativa_numero+'ª':'•'))}</div><div>
+        <div class="hist-l1"><b>${dataBR(i.data,i.created_at)}</b>${hora(i.created_at)?' às '+hora(i.created_at):''}${q?' · por <b>'+esc(q)+'</b>':''}${!comp&&i.canal?' · '+esc(i.canal):''}${comp?' · compromisso':''}${cp?' · <span style="color:var(--laranja)">complemento da '+i.tentativa_numero+'ª tentativa</span>':''}</div>
         <div class="hist-l2">${acoes.length?acoes.map(a=>'✓ '+esc(a)).join(' &nbsp; '):'<span style="color:var(--texto2)">sem ação marcada</span>'}</div>
         ${i.nota?`<div class="hist-l3">"${esc(i.nota)}"</div>`:''}</div></div>`}).join(''):'<div class="hist-vazio">Nenhum contato registrado ainda. A 1ª tentativa aparece aqui assim que for registrada.</div>'}
   </div>`;
@@ -60,6 +64,11 @@ function anexar(cardId){
   el.innerHTML=histHtml(HIST[cardId]);
   if(!HIST[cardId])histCarregar(cardId).then(()=>{if(typeof cardAberto!=='undefined'&&cardAberto&&cardAberto.id===cardId){const e2=document.querySelector('#cardModalBody .hist-wrap');if(e2)e2.innerHTML=histHtml(HIST[cardId])}});
 }
+// Segurança: se o banco ainda não tem a coluna registrado_por, grava o contato sem ela (nunca perde o registro)
+const origPost=window.sbPost;
+if(typeof origPost==='function'){window.sbPost=async function(t,b){try{return await origPost.apply(this,arguments)}catch(e){
+  if(t===TI&&/registrado_por/.test(String(e&&e.message))){const sem=Array.isArray(b)?b.map(x=>{const y={...x};delete y.registrado_por;return y}):(()=>{const y={...b};delete y.registrado_por;return y})();return origPost.call(this,t,sem)}
+  throw e}}}
 // Depois de desenhar o card, acrescenta o histórico no fim
 const origRender=window.renderCardModalBody;
 if(typeof origRender==='function'){window.renderCardModalBody=function(){const r=origRender.apply(this,arguments);try{if(cardAberto)anexar(cardAberto.id)}catch(e){console.warn(e)}return r}}
