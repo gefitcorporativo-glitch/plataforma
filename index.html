@@ -318,6 +318,8 @@ body.role-consultor #painel-prod-time,body.role-consultor #painel-cons-filter{di
 <script src="gf-embed.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="retencao/config.js"></script>
+<script src="diario-retencao.js"></script>
+<script src="retencao-hub.js"></script>
 <script src="tour.js"></script>
 <link rel="stylesheet" href="theme-gefit.css">
 </head>
@@ -828,6 +830,7 @@ body.role-consultor #painel-prod-time,body.role-consultor #painel-cons-filter{di
     </style>
 
     <div id="pan-alunos" class="panel">
+      <div style="padding:12px 14px;margin-bottom:14px;border:1px dashed var(--bdo,var(--bd));border-radius:10px;font-size:12.5px;color:var(--tm)">📌 A <b>carteira oficial</b> de cada treinador(a) é a da <b>Área do Treinador</b> (importar carteira, planner e lançamento do dia): é ela que alimenta os cards da Equipe, a aba Retenção e a Visão Executiva. Esta lista aqui é só um cadastro manual de apoio.</div>
       <div class="grid-row" style="display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:18px">
         <div class="kpi"><div class="kpi-label">ALUNOS ATIVOS</div><div class="kpi-value" id="al-kpi-ativos">-</div></div>
         <div class="kpi"><div class="kpi-label">NOVOS NO MÊS</div><div class="kpi-value" id="al-kpi-novos">-</div></div>
@@ -1814,7 +1817,7 @@ async function loadAll(){
     filtrarDadosConsultor();
     if(!isAdmin()&&sessao.academia_id){acId=sessao.academia_id;}
     else if(isAdmin()){await garantirEspacoGestao();renderAcSelect();if(!acId){let pref=null;try{pref=localStorage.getItem('gefit_espaco')}catch(_){};const e=ESPACOS[pref]||ESPACOS.modelo;const k=Object.keys(db.acs);acId=db.acs[e.id]?e.id:(k[0]||null);if(acId)document.getElementById('sel-ac').value=acId}}
-    setSS('ok','sincronizado');document.getElementById('loading-ov').classList.add('hide');renderAll();
+    setSS('ok','sincronizado');document.getElementById('loading-ov').classList.add('hide');renderAll();atualizarTreinRet();
   if(!isAdmin())carregarHistoricoDesafios();
   }catch(e){setSS('err','erro conexão');document.getElementById('loading-ov').classList.add('hide');toast('Erro ao sincronizar',true);console.error(e)}
 }
@@ -2782,15 +2785,24 @@ function renderConsGrid(a){
 // ══ TREINADORES(AS) ══
 const GRAU_TR={estagio_aprendiz:'Estagiário(a)',estagio_remunerado:'Estagiário(a)',provisionado:'Provisionado(a)',formado:'Formado(a)'};
 const NIVEL_TR={estagio_treinador:'Estágio/Treinador(a)',treinador_efetivo:'Treinador(a) Efetivo',treinador_avaliador:'Avaliador(a)',treinador_lider:'Líder',coordenador_equipe:'Coordenador(a)'};
-let treinMet={};let trGrauSel='';
+let treinMet={};let trGrauSel='';let treinRetAviso=null;
+// Carteira e Lançamento do dia vêm da Área do Treinador (Retenção); convertidas, do Controle de Experiências
+async function atualizarTreinRet(){
+  const a=db.acs&&db.acs[acId];if(!a||!window.RH)return;
+  const hub=Object.entries(a.treinadores||{}).map(([id,t])=>({id,nome:t.nome}));if(!hub.length)return;
+  const r=await RH.dados(hub);treinRetAviso=r.conectado?null:r.motivo;
+  hub.forEach(h=>{const m=treinMet[h.id]=treinMet[h.id]||{al:0,ex:0,cv:0};const p=r.porHub[h.id];
+    m.ret=!!p;if(p){m.al=p.carteira;m.exLanc=p.exp_mes;m.nv=p.novos_mes}else{m.al=null;m.exLanc=null;m.nv=null}});
+  renderTreinadoresGrid(a);
+}
 function renderTreinadoresGrid(a){
   const el=document.getElementById('treinadores-grid');if(!el)return;
   const en=Object.entries(a.treinadores||{});
   const inat=Object.entries(a.treinInativos||{});
   const blocoInat=inat.length?`<div style="grid-column:1/-1;margin-top:6px;padding:12px 14px;border:1px dashed var(--bd);border-radius:10px"><div style="font-size:12px;font-weight:700;color:var(--td);margin-bottom:8px">Inativos(as) · ${inat.length}</div>${inat.map(([iid,it])=>{const inm=it.nome.replace(/'/g,"\\'");return `<div style="display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--bd)"><span style="flex:1;font-size:13px;color:var(--td)">${it.nome}</span><button class="btn-gh btn-sm" style="font-size:11px;padding:3px 10px" onclick="inativarTreinador('${iid}','${inm}',true)">▶ Reativar</button><button class="btn-gh btn-sm" style="font-size:11px;padding:3px 10px;color:var(--re)" onclick="excluirTreinador('${iid}','${inm}')">🗑 Excluir</button></div>`}).join('')}</div>`:'';
   if(!en.length){el.innerHTML='<div style="color:var(--td);font-size:13px;padding:20px 0">Nenhum(a) treinador(a) ativo(a).</div>'+blocoInat;return}
-  el.innerHTML=en.map(([id,t])=>{
-    const m=treinMet[id]||{al:0,ex:0,cv:0};
+  el.innerHTML=(treinRetAviso&&window.RH?RH.aviso(treinRetAviso):'')+en.map(([id,t])=>{
+    const m=treinMet[id]||{al:null,ex:0,cv:0};const v=x=>(x===null||x===undefined)?'-':x;
     const taxa=m.ex>0?Math.round(m.cv/m.ex*100):0;
     const corTx=m.ex===0?'var(--td)':taxa>=50?'var(--gr)':taxa>=30?'var(--am)':'var(--re)';
     const grau=GRAU_TR[t.grau]||'';
@@ -2810,10 +2822,13 @@ function renderTreinadoresGrid(a){
         <button class="btn-gh btn-sm" style="font-size:11px;padding:3px 10px" onclick="inativarTreinador('${id}','${nm}',false)">⏸ Inativar</button>
         <button class="btn-gh btn-sm" style="font-size:11px;padding:3px 10px;color:var(--re)" onclick="excluirTreinador('${id}','${nm}')">🗑 Excluir</button>
       </div>
-      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:0 14px 14px">
-        <div style="background:var(--s2);border-radius:8px;padding:10px;text-align:center"><div style="font-size:22px;font-weight:700;color:var(--tx)">${m.al}</div><div style="font-size:10px;color:var(--td)">Alunos na carteira</div></div>
-        <div style="background:var(--s2);border-radius:8px;padding:10px;text-align:center"><div style="font-size:22px;font-weight:700;color:var(--tx)">${m.ex}</div><div style="font-size:10px;color:var(--td)">Experiências realizadas</div></div>
-        <div style="background:var(--s2);border-radius:8px;padding:10px;text-align:center"><div style="font-size:22px;font-weight:700;color:${corTx}">${m.cv}</div><div style="font-size:10px;color:var(--td)">Convertidas${m.ex>0?' · '+taxa+'%':''}</div></div>
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:0 14px 6px">
+        <div style="background:var(--s2);border-radius:8px;padding:10px 6px;text-align:center"><div style="font-size:22px;font-weight:700;color:var(--tx)">${v(m.al)}</div><div style="font-size:10px;color:var(--td);line-height:1.25">Alunos na carteira</div></div>
+        <div style="background:var(--s2);border-radius:8px;padding:10px 6px;text-align:center"><div style="font-size:22px;font-weight:700;color:var(--tx)">${v(m.exLanc)}</div><div style="font-size:10px;color:var(--td);line-height:1.25">Experiências no mês</div></div>
+        <div style="background:var(--s2);border-radius:8px;padding:10px 6px;text-align:center"><div style="font-size:22px;font-weight:700;color:var(--tx)">${v(m.nv)}</div><div style="font-size:10px;color:var(--td);line-height:1.25">Alunos novos no mês</div></div>
+        <div style="background:var(--s2);border-radius:8px;padding:10px 6px;text-align:center"><div style="font-size:22px;font-weight:700;color:${corTx}">${m.cv}</div><div style="font-size:10px;color:var(--td);line-height:1.25">Convertidas${m.ex>0?" · "+taxa+"%":""}</div></div>
+      </div>
+      <div style="font-size:10.5px;color:var(--td);padding:0 14px 12px">${m.ret===false&&!treinRetAviso?'⚠️ Não achei este nome na Área do Treinador. Confira se o cadastro lá tem o mesmo nome ou e-mail.':'Carteira e lançamentos: Área do Treinador · convertidas: Controle de Experiências'}</div>
       </div>
     </div>`}).join('');
   el.innerHTML+=blocoInat;
@@ -4298,13 +4313,16 @@ async function carregarRetencao(){
   if(!acAtual())return;
   const mesAtual=new Date().toISOString().slice(0,7);
   const hoje=new Date();
-  const [alunos,exps,treins,planRows]=await Promise.all([
+  let [alunos,exps,treins,planRows]=await Promise.all([
     sbGet('alunos',`academia_id=eq.${acAtual()}`),
     sbGet('experiencias',`academia_id=eq.${acAtual()}`),
     sbGet('treinadores',`academia_id=eq.${acAtual()}`),
     sbGet('planejamento_mensal',`academia_id=eq.${acAtual()}&mes_referencia=eq.${mesAtual}-01`)
   ]);
   const plan=planRows[0];
+  // Carteira real: Área do Treinador (Retenção). Sem conexão, avisa em vez de mostrar zero.
+  const R=window.RH?await RH.dados(treins.filter(t=>t.ativo!==false).map(t=>({id:t.id,nome:t.nome}))):null;
+  if(R&&R.conectado){alunos=R.alunos.map(a=>({status:a.ativo?'ativo':'inativo',treinador_id:a.hubId,data_renovacao:a.vencimento}));treins=treins.filter(t=>t.ativo!==false)}
   const ativos=alunos.filter(a=>a.status==='ativo');
 
   const diasAte=(iso)=>{if(!iso)return Infinity;return Math.ceil((new Date(iso+'T00:00:00')-hoje)/86400000);};
@@ -4338,6 +4356,13 @@ async function carregarRetencao(){
     </div>`;
   }).join('')||'<div style="color:var(--td);font-size:12px">Nenhum(a) treinador(a) cadastrado(a).</div>';
 
+  if(R&&!R.conectado)document.getElementById('rt-carteira').innerHTML=RH.aviso(R.motivo);
+  if(R&&R.conectado&&R.semVinculo.length){
+    const sv=R.semVinculo;window._rtMostrarTeste=window._rtMostrarTeste||false;
+    document.getElementById('rt-carteira').innerHTML+=`<div style="margin-top:10px;font-size:11.5px;color:var(--td)"><a href="#" onclick="window._rtMostrarTeste=!window._rtMostrarTeste;carregarRetencao();return false" style="color:var(--td)">${window._rtMostrarTeste?'▾ Ocultar':'▸ Mostrar'} contas de teste (${sv.length})</a>
+      ${window._rtMostrarTeste?`<div style="margin-top:6px">${sv.map(x=>`<div style="padding:3px 0">${x.nome} · ${x.email||'sem e-mail'} · ${x.carteira} aluno(s), ${x.lanc_mes} lançamento(s) no mês</div>`).join('')}<div style="margin-top:4px">São contas da Área do Treinador sem cadastro no Hub. Ficam fora dos números da equipe.</div></div>`:''}</div>`;
+  }
+
   // % da carteira em dia
   document.getElementById('rt-emdia').innerHTML=treins.map(t=>{
     const carteira=ativos.filter(a=>a.treinador_id===t.id);
@@ -4351,7 +4376,7 @@ async function carregarRetencao(){
   chRtExp=new Chart(document.getElementById('ch-rt-exp'),{type:'bar',data:{
     labels:treins.map(t=>t.nome.split(' ')[0]),
     datasets:[
-      {label:'Atendidas',data:treins.map(t=>exps.filter(e=>e.treinador_id===t.id).length),backgroundColor:pfCor('neutro')},
+      {label:R&&R.conectado?'Experiências no mês (lançamento)':'Atendidas',data:treins.map(t=>R&&R.conectado?((R.porHub[t.id]||{}).exp_mes||0):exps.filter(e=>e.treinador_id===t.id).length),backgroundColor:pfCor('neutro')},
       {label:'Convertidas',data:treins.map(t=>exps.filter(e=>e.treinador_id===t.id&&e.status==='convertida').length),backgroundColor:'#22c55e'}
     ]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{color:'#999',boxWidth:10,font:{size:10}}}},scales:{x:{ticks:{color:'#666'},grid:{display:false}},y:{ticks:{color:'#666'},grid:{color:pfCor('grade')},beginAtZero:true}}}});
 }
@@ -4366,13 +4391,15 @@ async function carregarGeral(){
   const mesAtual=new Date().toISOString().slice(0,7);
   const anoAtual=mesAtual.slice(0,4);
   try{
-    const [registros, planRows, alunos, despesas, npsRows] = await Promise.all([
+    let [registros, planRows, alunos, despesas, npsRows] = await Promise.all([
       sbGet('registros',`academia_id=eq.${acAtual()}&data=gte.${anoAtual}-01-01`),
       sbGet('planejamento_mensal',`academia_id=eq.${acAtual()}&mes_referencia=eq.${mesAtual}-01`),
       sbGet('alunos',`academia_id=eq.${acAtual()}`),
       sbGet('centros_custo',`academia_id=eq.${acAtual()}&mes_referencia=eq.${mesAtual}-01`),
       sbGet('nps_respostas',`academia_id=eq.${acAtual()}`)
     ]);
+    const acG=db.acs&&db.acs[acId];const RG=window.RH&&acG?await RH.dados(Object.entries(acG.treinadores||{}).map(([id,t])=>({id,nome:t.nome}))):null;
+    if(RG&&RG.conectado)alunos=RG.alunos.map(x=>({status:x.ativo?'ativo':'inativo'}));
     const plan=planRows&&planRows[0];
 
     // ---- Total vendido (mês atual) e série mensal do ano ----
@@ -4405,7 +4432,7 @@ async function carregarGeral(){
 
     // ---- Alunos ----
     const ativos=(alunos||[]).filter(a=>a.status==='ativo');
-    const novos=(alunos||[]).filter(a=>a.data_matricula&&a.data_matricula.slice(0,7)===mesAtual).length;
+    const novos=RG&&RG.conectado?RG.totais.novos_mes:(alunos||[]).filter(a=>a.data_matricula&&a.data_matricula.slice(0,7)===mesAtual).length;
     const perdidos=(alunos||[]).filter(a=>a.status!=='ativo').length;
     const ticket=ativos.length?ativos.reduce((s,a)=>s+Number(a.valor_plano||0),0)/ativos.length:0;
     document.getElementById('ge-ativos').textContent=ativos.length;
@@ -5538,6 +5565,7 @@ async function atConfirmarSenha(){
   b.disabled=false;b.textContent='Entrar';
   if(!ok){err.textContent='Não entrou. Se você digitou a senha do Hub e não funcionou, a senha da Área do Treinador está diferente: peça ao suporte para igualar.';err.classList.add('show');return}
   closeM('m-ret');
+  if(window.RH){RH.limpar();atualizarTreinRet();if(document.getElementById('pan-retencao')?.classList.contains('active'))carregarRetencao()}
   await renderAreaTreinador();
   if(atPendente!==null){const m=AT_MODULOS[atPendente];atPendente=null;window.open(m.url,'_blank');}
 }
