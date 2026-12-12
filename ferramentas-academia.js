@@ -485,7 +485,7 @@ const NAOS=[
 ];
 
 const ROTINA=[
- ['Quem fala','A consultora, em nome da {ACADEMIA}, pelo WhatsApp da academia. Sempre com o próprio nome.'],
+ ['Quem fala','O(a) consultor(a), em nome da {ACADEMIA}, pelo WhatsApp da academia. Sempre com o próprio nome.'],
  ['Regras de conversa','AQÚI em todo toque: acolher, uma pergunta, uma única coisa por mensagem, incentivar. Espelhar a resposta antes da próxima pergunta. Sem travessões, frases curtas, tom de WhatsApp.'],
  ['Opção 1 e opção 2','Todo contato da cadência tem duas opções no mesmo dia: a 1 (texto, ligação ou vídeo) e a 2 (áudio ou outro canal). Use a 2 quando a 1 não teve resposta ou como complemento.'],
  ['Próximo passo','Nunca "quer que eu te mande os planos?". Sempre propor horário: dois dias ou dois períodos para escolher.'],
