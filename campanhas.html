@@ -1404,7 +1404,7 @@ let kbCampanha=null,kbCards=[],kbPerfilAtivo=null;
 // ══════════════════════════════════════════
 // AGENDA (Fase 4), cruza cards de TODAS as campanhas ativas da academia
 // ══════════════════════════════════════════
-// Os 2 tipos de Agendamento que contam pra produtividade da consultora de vendas.
+// Os 2 tipos de Agendamento que contam pra produtividade do(a) consultor(a) de vendas.
 // "consultoria_agendada" (avaliação/consultoria da equipe técnica) fica de fora daqui
 // não conta como produtividade dela, mas ainda aparece em "Em Cadência Ativa" pra ela
 // continuar acompanhando o card (ex: lead/ex-aluno ainda não matriculado).
@@ -1418,7 +1418,7 @@ let agendaView='lista';
 let agendaWeekOffset=0;
 
 // ══════════════════════════════════════════
-// LIVRO DE VENDAS, total por consultora, % de meta, breakdown por tipo, período
+// LIVRO DE VENDAS, total por consultor(a), % de meta, breakdown por tipo, período
 // ══════════════════════════════════════════
 const PERFIL_VENDA_LABEL={novo:'Novos',renovacao:'Renovações',rematricula:'Rematrículas',upgrade:'Upgrades'};
 let vendasPeriodo=[];
@@ -1659,7 +1659,7 @@ let filaMeuDia=[];             // ids na ordem exibida (usado pelo botão "Próx
 let feitosSessao=new Set();    // cards registrados nesta sessão
 let emMeuDia=false;            // o card aberto veio do Meu dia
 let trocandoCardMeuDia=false;
-let meuDiaExtra={};            // perfil -> quantas "primeiras tentativas" extras a consultora puxou da fila
+let meuDiaExtra={};            // perfil -> quantas "primeiras tentativas" extras o(a) consultor(a) puxou da fila
 
 function isoLocal(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
 function mdEsc(s){return String(s==null?'':s).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));}
@@ -2221,7 +2221,7 @@ function ncTipo(){
   }else{
     g.innerHTML=`<b>🆕 Lead novo.</b> Chegou agora.<br>
     1. Cadastre no <b>SCA</b> primeiro (caixinha amarela abaixo).<br>
-    2. Você já fica como <b>consultora responsável</b>.<br>
+    2. Você já fica como <b>consultor(a) responsável</b>.<br>
     3. Fale em até alguns minutos: <b>texto no WhatsApp + áudio</b>, com o script do 1º contato.<br>
     <button type="button" class="btn-gh" style="font-size:12px;padding:5px 10px;margin-top:6px" onclick="abrirBibliotecaAcademia&&abrirBibliotecaAcademia({funil:'leads',etapa:'contato'})">📚 Ver script do 1º contato</button>`;
     document.getElementById('nc-data-lead').value=new Date().toISOString().slice(0,10);
@@ -2371,7 +2371,7 @@ async function criarTarefaAgendaCampanhas(card,categoria,titulo,dataPrevista){
 
 // Painel resumido, contagem ACUMULADA por etapa (quem chegou em "Experiência Agendada"
 // necessariamente já passou por "Iniciou Atendimento", então conta nos dois).
-// Visão sempre com TODAS as consultoras juntas (visão de gestor), sem filtro individual.
+// Visão sempre com TODOS os consultores juntos (visão de gestor), sem filtro individual.
 function renderKbSummary(){
   const etapas=(ETAPAS[kbPerfilAtivo]||[]).filter(e=>!e.end);
   let cardsDoPerfil=kbCards.filter(c=>c.perfil===kbPerfilAtivo);
@@ -2668,8 +2668,8 @@ const GEFIT_GESTAO_ID='9a6c2f10-1b4e-4c7a-8d2e-0f5b3c7e1a90';
 const SCRIPT_CADENCIA_GEFIT={
   leads:[
     {tipo:'D0 · Texto · Boas-vindas',
-     texto:'Oi, {PNOME}! Aqui é o Oliver, do time do Nelson Rabelo. Parabéns pela decisão de querer melhorar a recepção da sua academia, isso já te coloca à frente da maioria das academias do Brasil.\nTenho um segundo presente pra te ajudar ainda mais na parte comercial. Antes de te enviar, me conta uma coisa: hoje quem responde as pessoas que chamam no WhatsApp da academia? É você mesmo, a sua recepção, ou você já tem uma consultora ou vendedora treinada pra isso?',
-     aqui:{a:'Parabéns pela decisão de melhorar a recepção.',q:'Quem responde os leads hoje: o dono, a recepção ou uma consultora.',u:'Responder a pergunta para receber o segundo presente.',i:'Estar à frente da maioria das academias do Brasil.'}},
+     texto:'Oi, {PNOME}! Aqui é o Oliver, do time do Nelson Rabelo. Parabéns pela decisão de querer melhorar a recepção da sua academia, isso já te coloca à frente da maioria das academias do Brasil.\nTenho um segundo presente pra te ajudar ainda mais na parte comercial. Antes de te enviar, me conta uma coisa: hoje quem responde as pessoas que chamam no WhatsApp da academia? É você mesmo, a sua recepção, ou você já tem um(a) consultor(a) ou vendedor(a) com treinamento pra isso?',
+     aqui:{a:'Parabéns pela decisão de melhorar a recepção.',q:'Quem responde os leads hoje: o dono, a recepção ou um(a) consultor(a).',u:'Responder a pergunta para receber o segundo presente.',i:'Estar à frente da maioria das academias do Brasil.'}},
     {tipo:'D1 · Vídeo + Texto · Checklist do 1º dia do aluno',
      texto:'{PNOME}, separei um trecho de uma aula do Nelson com donos de academia sobre o primeiro dia do aluno: o que precisa acontecer da recepção até a conversa final pra ele não ir embora sem vínculo. São 7 pontos, vale assistir junto com quem cuida da recepção.\nDepois me conta: desses 7, quantos já acontecem aí na sua academia hoje? [vídeo]',
      aqui:{a:'Conteúdo separado pensando nele.',q:'Quantos dos 7 pontos já acontecem na academia.',u:'Assistir o vídeo.',i:'Assistir junto com a equipe da recepção.'}},
@@ -2928,7 +2928,7 @@ const ACOES_CONTATO=[
 
 let cardAberto=null;
 let acaoConfirmadaNesteCard=false; // controla a trava
-let formTocado=false; // true assim que a consultora mexe em algo do formulário de registro (não conta só abrir/consultar)
+let formTocado=false; // true assim que o(a) consultor(a) mexe em algo do formulário de registro (não conta só abrir/consultar)
 function hojeLocal(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
 let interacaoHojeAtual=null; // registro de hoje já existente pra esse card (se houver), permite atualizar em vez de duplicar
 let modoScriptCompromisso='confirmacao'; // 'confirmacao' ou 'reconexao', só usado em Modo Compromisso
@@ -3406,7 +3406,7 @@ async function salvarPerfilQualificacao(valor){
 // pra medir taxa de comparecimento (agendou x compareceu) no funil de cada consultor(a).
 // Salva a observação ao sair do campo (onblur), evita disparar uma chamada a cada
 // letra digitada.
-// Origem do lead no card: a consultora corrige ou completa quando veio sem origem (ex.: não anotado no SCA)
+// Origem do lead no card: o(a) consultor(a) corrige ou completa quando veio sem origem (ex.: não anotado no SCA)
 function cardOrigemMudou(v){
   const o=document.getElementById('card-origem-outro');
   if(v==='outro'){o.style.display='block';o.value='';o.focus();return;}
@@ -3480,7 +3480,7 @@ function tentarFecharCardModal(){
 }
 
 // Descartar o que foi preenchido e fechar, só pede confirmação se algo foi de fato
-// tocado no formulário; se a consultora só estava consultando, fecha direto.
+// tocado no formulário; se o(a) consultor(a) só estava consultando, fecha direto.
 function fecharSemRegistrar(){
   if(formTocado&&!acaoConfirmadaNesteCard){
     if(!confirm('Descartar o que foi marcado/escrito e fechar sem salvar?'))return;
@@ -3489,7 +3489,7 @@ function fecharSemRegistrar(){
   closeM('m-card');
 }
 
-// "Próximo Card", ATALHO OPCIONAL, nunca obrigatório. A consultora pode sempre fechar (X)
+// "Próximo Card", ATALHO OPCIONAL, nunca obrigatório. O(a) consultor(a) pode sempre fechar (X)
 // e escolher livremente o próximo card no Kanban ou na Agenda. Quando usa este atalho,
 // o critério é URGÊNCIA: primeiro quem está atrasado/vence hoje (mais atrasado primeiro),
 // depois quem tem retorno futuro mais próximo, por último quem nunca foi tocado (por nome).
