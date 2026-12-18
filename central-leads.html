@@ -2,6 +2,7 @@
 <html lang="pt-BR">
 <head>
 <script src="gefit-auth.js"></script>
+<script src="demo.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Central de Leads · GeFit</title>
@@ -132,7 +133,7 @@ a.wa{color:var(--link);text-decoration:none;font-weight:600}
         <div class="kpi"><div class="v" id="k-total">0</div><div class="l">Leads no filtro</div></div>
         <div class="kpi"><div class="v" id="k-hoje">0</div><div class="l">Chegaram hoje</div></div>
         <div class="kpi"><div class="v" id="k-novos">0</div><div class="l">Sem contato (novos)</div></div>
-        <div class="kpi"><div class="v" id="k-sem">0</div><div class="l">Sem consultora</div></div>
+        <div class="kpi"><div class="v" id="k-sem">0</div><div class="l">Sem consultor(a)</div></div>
         <div class="kpi"><div class="v" id="k-conv">0</div><div class="l">Convertidos</div></div>
       </div>
       <div class="chips" id="chips-origem"></div>
@@ -142,7 +143,7 @@ a.wa{color:var(--link);text-decoration:none;font-weight:600}
         <div><label for="f-origem">Origem</label><select id="f-origem"></select></div>
         <div><label for="f-camp">Campanha</label><select id="f-camp"></select></div>
         <div><label for="f-status">Status</label><select id="f-status"></select></div>
-        <div><label for="f-cons">Consultora</label><select id="f-cons"></select></div>
+        <div><label for="f-cons">Consultor(a)</label><select id="f-cons"></select></div>
         <div><label for="f-treina">Perfil</label><select id="f-treina"></select></div>
         <div><label for="f-ind">Indicação</label><select id="f-ind"><option value="">Todos</option><option value="veio">Veio por indicação</option><option value="indicou">Indicou alguém</option></select></div>
         <div><label for="f-oc">Ocultos</label><select id="f-oc"><option value="">Não mostrar</option><option value="so">Só os ocultos</option></select></div>
@@ -163,7 +164,7 @@ a.wa{color:var(--link);text-decoration:none;font-weight:600}
       <div class="tabela"><table>
         <thead><tr>
           <th><input type="checkbox" class="ck" id="ck-todos" title="Selecionar todos do filtro" onclick="marcarTodos(this.checked)"></th><th data-o="created_at">Chegou</th><th data-o="nome">Lead</th><th>WhatsApp</th><th>Perfil</th>
-          <th data-o="origem">Origem</th><th data-o="campanha">Campanha</th><th data-o="indicado_por_nome">Indicado por</th><th data-o="status">Status</th><th>Consultora</th><th></th>
+          <th data-o="origem">Origem</th><th data-o="campanha">Campanha</th><th data-o="indicado_por_nome">Indicado por</th><th data-o="status">Status</th><th>Consultor(a)</th><th></th>
         </tr></thead>
         <tbody id="tb"></tbody>
       </table></div>
@@ -202,7 +203,7 @@ a.wa{color:var(--link);text-decoration:none;font-weight:600}
   <div id="ml-info" class="cont" style="margin-bottom:12px"></div>
   <div class="grid2">
     <div class="f"><label>Status</label><select id="ml-status"></select></div>
-    <div class="f"><label>Consultora</label><select id="ml-cons"></select></div>
+    <div class="f"><label>Consultor(a)</label><select id="ml-cons"></select></div>
   </div>
   <div id="ml-extra" style="margin-bottom:12px"></div>
   <div class="f"><label>Observações</label><textarea id="ml-obs" rows="4"></textarea></div>
@@ -349,6 +350,18 @@ async function iniciar(){
   if(!sessao){try{sessao=JSON.parse(sessionStorage.getItem('central_leads_sessao')||'null')}catch(e){}}
   if(!sessao){$('tela-login').hidden=false;return}
   $('user').textContent=sessao.nome||sessao.email||'';
+  if(sessao.role==='consultor'){
+    document.body.classList.add('cons-ro');
+    const st=document.createElement('style');
+    st.textContent=`.cons-ro .tab[data-t="links"],.cons-ro .tab[data-t="ind"],.cons-ro #f-ind,.cons-ro #f-oc,.cons-ro #f-cons,.cons-ro label[for="f-ind"],.cons-ro label[for="f-oc"],.cons-ro label[for="f-cons"],
+    .cons-ro .acoes .btn[onclick*="imprimirSorteio"],.cons-ro .acoes .btn[onclick*="exportarCSV"],.cons-ro .acoes .btn[onclick*="enviarParaCampanha"],.cons-ro #btn-ocultar,.cons-ro #btn-reexibir,
+    .cons-ro #ck-todos,.cons-ro #tb td:first-child .ck{display:none!important}
+    .cons-ro #tb select{pointer-events:none;appearance:none;-webkit-appearance:none;border:none;background:none;font-weight:700}
+    .cons-ro .ro-aviso{background:#FFF7E0;border:1px solid #F0D58A;border-radius:10px;padding:10px 14px;margin:12px 0;font-size:14px}`;
+    document.head.appendChild(st);
+    const av=document.createElement('div');av.className='ro-aviso';av.innerHTML='👀 <b>Aqui você só acompanha os leads que estão chegando.</b> Para trabalhar um lead, cadastre no SCA e depois adicione no Kanban (Campanhas).';
+    $('app').insertBefore(av,$('app').firstChild);
+  }
   acad=(sessao.role==='admin'&&GF_AC)||sessao.academia_id;
   if(sessao.role==='admin'){
     try{const ac=await sbGet(P+'academias','select=id,nome&order=nome');
@@ -372,8 +385,8 @@ async function carregarTudo(){await Promise.all([carregarCons(),carregarCamps()]
 async function carregarCons(){
   try{cons=await sbGet(P+'consultoras',`academia_id=eq.${encodeURIComponent(acad)}&select=id,nome&order=nome`)}catch(e){cons=[]}
   const o={};cons.forEach(c=>o[c.id]=c.nome);
-  $('f-cons').innerHTML='<option value="">Todas</option><option value="__sem">Sem consultora</option>'+cons.map(c=>`<option value="${c.id}">${esc(c.nome)}</option>`).join('');
-  $('ml-cons').innerHTML='<option value="">Sem consultora</option>'+cons.map(c=>`<option value="${c.id}">${esc(c.nome)}</option>`).join('');
+  $('f-cons').innerHTML='<option value="">Todas</option><option value="__sem">Sem consultor(a)</option>'+cons.map(c=>`<option value="${c.id}">${esc(c.nome)}</option>`).join('');
+  $('ml-cons').innerHTML='<option value="">Sem consultor(a)</option>'+cons.map(c=>`<option value="${c.id}">${esc(c.nome)}</option>`).join('');
 }
 async function carregarCamps(){
   try{camps=await sbGet(P+'lead_campanhas',`academia_id=eq.${encodeURIComponent(acad)}&select=*&order=created_at.desc`)}catch(e){camps=[];toast('Rode o SQL da Central de Leads no Supabase.',true)}
@@ -499,7 +512,7 @@ async function salvarLead(){
 function exportarCSV(){
   const f=filtrados();
   const extrasK=[...new Set(f.flatMap(l=>Object.keys(l.respostas||{})))];
-  const cab=['Data','Nome','WhatsApp','Idade','Treina','Parado há','Cargo','Academia','Cidade','Pontos de contato','Primeiro contato','Origem','Campanha','Código','Indicado por','Código de quem indicou','utm_source','utm_medium','utm_content','Status','Consultora','Observações',...extrasK];
+  const cab=['Data','Nome','WhatsApp','Idade','Treina','Parado há','Cargo','Academia','Cidade','Pontos de contato','Primeiro contato','Origem','Campanha','Código','Indicado por','Código de quem indicou','utm_source','utm_medium','utm_content','Status','Consultor(a)','Observações',...extrasK];
   const lin=f.map(l=>[dataBR(l.created_at),l.nome,l.whatsapp,l.idade||'',TREINA[l.treina]||'',PARADO[l.tempo_parado]||'',l.cargo||'',l.academia_nome||'',l.cidade||'',(l.historico||[]).length,ORIGENS[l.origem_primeira]||l.origem_primeira||'',ORIGENS[l.origem]||l.origem||'',nomeCamp(l.campanha_id),l.codigo||'',l.indicado_por_codigo?nomeIndicador(l):'',l.indicado_por_codigo||'',l.utm_source||'',l.utm_medium||'',l.utm_content||'',STATUS[l.status]||l.status,nomeCons(l.consultora_id),l.observacoes||'',...extrasK.map(k=>(l.respostas||{})[k]??'')]);
   const csv='﻿'+[cab,...lin].map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(';')).join('\n');
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='leads-'+hojeISO()+'.csv';a.click();

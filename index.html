@@ -2,9 +2,11 @@
 <html lang="pt-BR">
 <head>
 <script src="gefit-auth.js"></script>
+<script src="demo.js"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Hub de Gestão | GeFit</title>
+<script src="tema.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
 <script>window.ACADEMIA_CFG={nome:"Academia Modelo",presente:"o mapeamento completo da sua saúde + uma consultoria com um treinador",cor:"#B3F400",corT:"#002E82",corTexto:"#0B1222",escuro:"#0B1222",fundo:"#F4F6FB"};</script>
 <script src="ferramentas-academia.js"></script>
@@ -275,7 +277,40 @@ tbody tr:hover td{background:var(--s2)}
 .tv-mode .kpi-label{font-size:13px}
 </style>
 <style id="modo-consultor-css">
-body.role-consultor .tab:not([data-tab="painel"]):not([data-tab="relatorio"]){display:none!important}
+body.role-consultor .tab:not([data-tab="inicio"]):not([data-tab="painel"]):not([data-tab="relatorio"]):not(.cons-only){display:none!important}
+body:not(.role-consultor) .tab[data-tab="inicio"],body:not(.role-consultor) .cons-only{display:none!important}
+.lbl-c{display:none}body.role-consultor .tab[data-tab="painel"] .lbl-n{display:none}body.role-consultor .tab[data-tab="painel"] .lbl-c{display:inline!important}
+body.role-consultor #menu-ferr,body.role-consultor #btn-apres{display:none!important}
+
+#trein-ov{display:none;position:fixed;inset:0;z-index:9800;background:rgba(10,8,8,.82);align-items:center;justify-content:center;padding:16px}
+#trein-ov.show{display:flex}
+#trein-box{background:#fff;color:#1A1A1A;width:min(980px,100%);max-height:94vh;border-radius:20px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 20px 70px rgba(0,0,0,.5)}
+#trein-top{display:flex;align-items:center;gap:12px;padding:12px 18px;background:#111;color:#fff}
+#trein-top b{font-family:'Barlow Condensed',sans-serif;font-size:18px;letter-spacing:.5px;flex:1}
+#trein-top button{background:none;border:none;color:#fff;font-size:22px;cursor:pointer}
+#trein-bar{height:5px;background:#eee}#trein-bar i{display:block;height:100%;background:var(--or);transition:width .25s}
+#trein-body{padding:26px 34px;overflow:auto;flex:1;min-height:420px}
+#trein-body h2{font-family:'Barlow Condensed',sans-serif;font-size:36px;line-height:1.05;margin:0 0 6px}
+#trein-body .ic{font-size:44px}
+#trein-body .lead{font-size:18px;color:#444;margin:4px 0 16px}
+#trein-body ul{margin:8px 0 0;padding-left:0;list-style:none}
+#trein-body li{font-size:17px;margin:9px 0;padding:10px 14px;background:#F8F6F6;border-radius:10px;border-left:4px solid #002E82}
+#trein-body li.ok{border-left-color:#2E9E5B}#trein-body li.no{border-left-color:#B3261E;background:#FDECEA}
+.tflow{display:flex;align-items:stretch;gap:6px;flex-wrap:wrap;margin:14px 0}
+.tflow .b{flex:1;min-width:120px;background:var(--or-d);border:2px solid #002E82;border-radius:12px;padding:10px 12px;font-weight:700;font-size:15px;text-align:center}
+.tflow .b small{display:block;font-weight:500;color:#555;margin-top:3px;font-size:12.5px}
+.tflow .b.g{background:#EAF7EE;border-color:#2E9E5B}.tflow .b.y{background:#FFF7E0;border-color:#C9A227}
+.tflow .a{align-self:center;font-size:22px;color:#002E82;font-weight:800}
+.tnota{background:#FFF7E0;border:1px solid #F0D58A;border-radius:12px;padding:12px 16px;margin-top:14px;font-size:16px}
+#trein-nav{display:flex;align-items:center;gap:10px;padding:12px 18px;border-top:1px solid #eee}
+#trein-nav .cnt{flex:1;text-align:center;font-size:13px;color:#777}
+#trein-nav button{border-radius:10px;padding:10px 20px;font:700 16px 'Barlow Condensed',sans-serif;cursor:pointer;border:1px solid #ccc;background:#fff}
+#trein-nav button.pri{background:var(--or);color:#0B1222;border:none}
+@media(max-width:600px){#trein-body{padding:18px}#trein-body h2{font-size:28px}}
+.ini-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin-top:16px}
+.ini-card{background:var(--s2,#fff);border:1px solid var(--bd,rgba(0,0,0,.12));border-radius:16px;padding:20px;cursor:pointer;text-align:left}
+.ini-card .ic{font-size:32px}.ini-card h3{font-size:22px;margin:6px 0 4px}.ini-card p{font-size:13.5px;opacity:.75;margin:0}
+.ini-card.destaque{grid-column:1/-1;border:2px solid var(--or);background:rgba(217,30,24,.06)}.ini-card.destaque h3{font-size:28px}
 body.role-consultor .nav-group-label{display:none!important}
 body.role-consultor #btn-add-cons-top,body.role-consultor #btn-tv,body.role-consultor #admin-ac-row,
 body.role-consultor #roi-dia-edit,body.role-consultor #btn-finalizar-desafio,body.role-consultor #sel-desafio,
@@ -284,6 +319,8 @@ body.role-consultor #painel-prod-time,body.role-consultor #painel-cons-filter{di
 <script src="gf-embed.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="retencao/config.js"></script>
+<script src="diario-retencao.js"></script>
+<script src="retencao-hub.js"></script>
 <script src="tour.js"></script>
 <link rel="stylesheet" href="theme-gefit.css">
 </head>
@@ -371,9 +408,17 @@ body.role-consultor #painel-prod-time,body.role-consultor #painel-cons-filter{di
   </div>
 
   <div class="tabs">
+    <div class="tab" data-tab="inicio" onclick="switchTab('inicio')">🏠 Começar por aqui</div>
+    <div class="tab cons-only" onclick="abrirTreinamento()">🎓 Treinamento</div>
+    <div class="tab cons-only" onclick="abrirMeuDia()">📅 Meu dia ↗</div>
+    <div class="tab cons-only" onclick="abrirCampanhas()">🗂 Kanban ↗</div>
+    <div class="tab cons-only" onclick="abrirCentralLeads()">🎯 Leads ↗</div>
+    <div class="tab cons-only" onclick="lancarRecebimentoPeloHub()">💰 Lançar recebimento ↗</div>
+    <div class="tab cons-only" onclick="abrirBibliotecaAcademia()">💬 Scripts</div>
+    <div class="tab cons-only" onclick="abrirGravarHoje()">🎥 Gravar hoje · em breve</div>
     <div class="nav-group-label">🧭 Estratégia</div>
     <div class="tab active" data-tab="geral" onclick="switchTab('geral')">Visão Executiva</div>
-    <div class="tab" data-tab="painel" onclick="switchTab('painel')">Painel</div>
+    <div class="tab" data-tab="painel" onclick="switchTab('painel')"><span class="lbl-n">Painel</span><span class="cons-only lbl-c">📊 Meu resultado</span></div>
     <div class="tab" data-tab="planejamento" onclick="switchTab('planejamento')">Planejamento</div>
     <div class="tab" data-tab="diagnostico" onclick="switchTab('diagnostico')">Diagnóstico</div>
     <div class="tab" data-tab="briefing" onclick="switchTab('briefing')">Briefing</div>
@@ -402,6 +447,7 @@ body.role-consultor #painel-prod-time,body.role-consultor #painel-cons-filter{di
 
     <!-- ÁREA DO TREINADOR -->
     <div id="pan-areatreinador" class="panel">
+    <div class="tab" onclick="gefitDemoEntrar()" style="color:#B3261E" title="Abre a tela de um(a) consultor(a) de exemplo (Ana Modelo), sem senha e sem mexer em dados reais">🎬 Ver como consultor(a) (demonstração)</div>
       <div style="margin-bottom:14px">
         <div style="font-family:'Barlow Condensed',sans-serif;font-size:20px;font-weight:800;color:var(--or);text-transform:uppercase;letter-spacing:1px;margin-bottom:2px">Área do Treinador</div>
         <div style="font-size:13px;color:var(--td)">Sistema de Retenção GeFit: planner, diário, revisão de treino e gestão da carteira. Cada módulo abre em uma nova aba.</div>
@@ -527,6 +573,21 @@ body.role-consultor #painel-prod-time,body.role-consultor #painel-cons-filter{di
       </div>
     </div>
 
+    <div id="pan-inicio" class="panel">
+      <h2 style="font-size:34px;margin:6px 0 2px">Bom dia! Por onde começar?</h2>
+      <p style="opacity:.75;font-size:15px;margin:0">Siga a ordem: comece pelo <b>Meu dia</b>. Ele mostra tudo o que precisa fazer hoje.</p>
+      <div class="ini-grid">
+        <div class="ini-card destaque" style="border-color:#2E9E5B;background:rgba(46,158,91,.07)" onclick="abrirTreinamento()"><div class="ic">🎓</div><h3>Treinamento · veja antes de começar</h3><p>Slides rápidos com a sua rotina, passo a passo: lead novo, funis, tentativas, agendamentos e o fim do dia.</p></div>
+        <div class="ini-card destaque" onclick="abrirMeuDia()"><div class="ic">📅</div><h3>1 · Meu dia</h3><p>Agendamentos para resolver, confirmações de hoje, retornos e primeiras tentativas. Comece sempre por aqui.</p></div>
+        <div class="ini-card" onclick="abrirCampanhas()"><div class="ic">🗂</div><h3>Kanban</h3><p>Seus leads por etapa. Cadastre lead novo (primeiro no SCA) e acompanhe experiências.</p></div>
+        <div class="ini-card" onclick="abrirCentralLeads()"><div class="ic">🎯</div><h3>Leads chegando</h3><p>Veja os leads que acabaram de chegar. Só consulta.</p></div>
+        <div class="ini-card" onclick="abrirBibliotecaAcademia()"><div class="ic">💬</div><h3>Scripts</h3><p>Mensagens prontas por funil, texto e áudio.</p></div>
+        <div class="ini-card" onclick="abrirGravarHoje()"><div class="ic">🎥</div><h3>Gravar hoje <small style="font-size:12px;color:#9A6A00">· em breve</small></h3><p>Prévia do que gravar no dia para stories e reels.</p></div>
+        <div class="ini-card" onclick="switchTab('painel')"><div class="ic">📊</div><h3>Meu resultado</h3><p>Seus números: tentativas, contatos, agendamentos e matrículas.</p></div>
+        <div class="ini-card" onclick="lancarRecebimentoPeloHub()"><div class="ic">💰</div><h3>Lançar recebimento</h3><p>Recebeu um plano? Lance na hora: nome completo, valor, plano e forma de pagamento.</p></div>
+        <div class="ini-card" onclick="if(!ac()){toast('Selecione uma academia.',true);return}openM('m-lanc')"><div class="ic">✍️</div><h3>Lançar dia</h3><p>No fim do dia, confira o resumo e envie o seu relatório.</p></div>
+      </div>
+    </div>
     <div id="pan-painel" class="panel">
       <div class="hero">
         <div>
@@ -770,6 +831,7 @@ body.role-consultor #painel-prod-time,body.role-consultor #painel-cons-filter{di
     </style>
 
     <div id="pan-alunos" class="panel">
+      <div style="padding:12px 14px;margin-bottom:14px;border:1px dashed var(--bdo,var(--bd));border-radius:10px;font-size:12.5px;color:var(--tm)">📌 A <b>carteira oficial</b> de cada treinador(a) é a da <b>Área do Treinador</b> (importar carteira, planner e lançamento do dia): é ela que alimenta os cards da Equipe, a aba Retenção e a Visão Executiva. Esta lista aqui é só um cadastro manual de apoio.</div>
       <div class="grid-row" style="display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:18px">
         <div class="kpi"><div class="kpi-label">ALUNOS ATIVOS</div><div class="kpi-value" id="al-kpi-ativos">-</div></div>
         <div class="kpi"><div class="kpi-label">NOVOS NO MÊS</div><div class="kpi-value" id="al-kpi-novos">-</div></div>
@@ -1158,7 +1220,8 @@ body.role-consultor #painel-prod-time,body.role-consultor #painel-cons-filter{di
       </div>
 
       <div class="fg" style="margin-bottom:10px"><label class="fl">Observação do dia</label><input class="fi" id="lanc-obs" placeholder="Ex: Campanha ativa, evento na academia..."></div>
-      <div class="sec-div"><div class="sec-div-line"></div><div class="sec-div-lbl">Indicadores por Funil</div><div class="sec-div-line"></div></div>
+      <div id="lanc-resumo"></div>
+      <div class="sec-div"><div class="sec-div-line"></div><div class="sec-div-lbl">Indicadores por Funil (ajuste aqui se precisar)</div><div class="sec-div-line"></div></div>
       <div id="lanc-funis-body"></div>
       <div style="text-align:right;margin-top:14px">
         <button class="btn-or" id="btn-lancar" onclick="lancarDia()">Salvar Lançamento</button>
@@ -1505,7 +1568,7 @@ const FUNIS=[
   {id:'f4',nome:'Sucesso do Cliente',cor:'#3DBA7A',sub:'Retenção e acompanhamento pós-venda',planos:false}
 ];
 // Liga o funil do ROI ao perfil correspondente no módulo de Campanhas, usado pra
-// puxar os números automaticamente no Lançar Dia, quando a consultora tem cards lá.
+// puxar os números automaticamente no Lançar Dia, quando o(a) consultor(a) tem cards lá.
 const FUNIL_PARA_PERFIL_CAMPANHA={f0:'leads',f1:'renovacao',f3:'rematricula',f2:null,f4:'sucesso_cliente'};
 const PLANOS=[{k:'anual',lbl:'Anual'},{k:'mensal',lbl:'Mensal'},{k:'especial',lbl:'Especial'},{k:'recorrencia',lbl:'Recorr.'},{k:'outro',lbl:'Outro'}];
 
@@ -1653,6 +1716,14 @@ function abrirCentralScriptsV2(){
   if(!sessao||!sessao.id){toast('Faça login primeiro.',true);return;}
   window.location.href=`central-scripts-v2.html?uid=${encodeURIComponent(sessao.id)}${acParam()}`;
 }
+function abrirMeuDia(){
+  if(!sessao||!sessao.id){toast('Faça login primeiro.',true);return;}
+  window.location.href=`campanhas.html?uid=${encodeURIComponent(sessao.id)}&aba=agenda`;
+}
+function abrirGravarHoje(){
+  if(!sessao||!sessao.id){toast('Faça login primeiro.',true);return;}
+  window.location.href=`gravar-hoje.html?uid=${encodeURIComponent(sessao.id)}`;
+}
 function abrirCampanhas(){
   if(!sessao||!sessao.id){toast('Faça login primeiro.',true);return;}
   window.location.href=`campanhas.html?uid=${encodeURIComponent(sessao.id)}${acParam()}`;
@@ -1690,7 +1761,7 @@ function aplicarModoConsultor(){
       if(oc.indexOf(fn+'(')>=0){b.style.display=mods.includes(mod)?'':'none';break}
     }
   });
-  switchTab('painel');
+  switchTab('inicio');
 }
 function filtrarDadosConsultor(){
   if(!isConsultor())return;
@@ -1748,7 +1819,7 @@ async function loadAll(){
     filtrarDadosConsultor();
     if(!isAdmin()&&sessao.academia_id){acId=sessao.academia_id;}
     else if(isAdmin()){await garantirEspacoGestao();renderAcSelect();if(!acId){let pref=null;try{pref=localStorage.getItem('gefit_espaco')}catch(_){};const e=ESPACOS[pref]||ESPACOS.modelo;const k=Object.keys(db.acs);acId=db.acs[e.id]?e.id:(k[0]||null);if(acId)document.getElementById('sel-ac').value=acId}}
-    setSS('ok','sincronizado');document.getElementById('loading-ov').classList.add('hide');renderAll();
+    setSS('ok','sincronizado');document.getElementById('loading-ov').classList.add('hide');renderAll();atualizarTreinRet();
   if(!isAdmin())carregarHistoricoDesafios();
   }catch(e){setSS('err','erro conexão');document.getElementById('loading-ov').classList.add('hide');toast('Erro ao sincronizar',true);console.error(e)}
 }
@@ -1969,6 +2040,7 @@ function populateLancCons(){
   sel.innerHTML='<option value="">Selecione...</option>';
   const a=ac();if(!a)return;
   Object.entries(a.consultoras).forEach(([id,c])=>{const o=document.createElement('option');o.value=id;o.textContent=c.nome;sel.appendChild(o)});
+  if(typeof isConsultor==='function'&&isConsultor()&&sessao.consultora_id&&a.consultoras[sessao.consultora_id]){sel.value=sessao.consultora_id;setTimeout(()=>{try{renderLancFunis()}catch(e){console.error(e)}},50)}
 }
 
 // Cache simples pra não bater no banco toda hora, resetado a cada abertura do Lançar Dia
@@ -1988,7 +2060,7 @@ async function idsCampanhasAtivasPorPerfil(perfil){
 }
 
 // Busca os números de HOJE no módulo de Campanhas pra um funil+consultora, usado
-// pra auto-preencher o Lançar Dia sem a consultora digitar de novo o que já registrou
+// pra auto-preencher o Lançar Dia sem o(a) consultor(a) digitar de novo o que já registrou
 // no Modo Atendimento. Retorna null se ela não tem nenhum card nesse perfil OU se
 // não existe campanha ATIVA desse perfil no momento (evita puxar dado de campanha
 // já encerrada/arquivada).
@@ -2143,6 +2215,60 @@ async function renderLancFunis(){
       </div>
     </div>`;
   }).join('');
+  await montarResumoLanc(funisDisponiveis,cid,dadosAuto);
+}
+
+// ══ RESUMO DO DIA (antes de enviar o relatório) ══
+const VENDA_PARA_FUNIL={novo:'f0',renovacao:'f1',rematricula:'f3',upgrade:'f1'};
+async function montarResumoLanc(funisDisp,cid,dadosAuto){
+  const box=document.getElementById('lanc-resumo');if(!box)return;
+  const hoje=new Date().toISOString().slice(0,10);
+  let vendas=[];
+  try{vendas=await sbGet('vendas',`academia_id=eq.${acId}&consultora_id=eq.${encodeURIComponent(cid)}&data=eq.${hoje}`)}catch(e){console.error(e)}
+  const porF={};
+  vendas.forEach(v=>{const fid=VENDA_PARA_FUNIL[v.perfil_venda]||'f0';(porF[fid]=porF[fid]||[]).push(v)});
+  // preenche convertidos, vendido e planos a partir do livro de vendas
+  Object.keys(porF).forEach(fid=>{
+    const vs=porF[fid],set=(id,v)=>{const el=document.getElementById(`lanc-${fid}-${id}`);if(el)el.value=v};
+    set('convertidos',vs.length);set('vendido',vs.reduce((t,v)=>t+(parseFloat(v.valor)||0),0));
+    PLANOS.forEach(pl=>set('pl-'+pl.k,vs.filter(v=>(v.plano_duracao||'outro')===pl.k).length||''));
+  });
+  const g=(fid,id)=>parseFloat(document.getElementById(`lanc-${fid}-${id}`)?.value)||0;
+  const brl=n=>'R$ '+Number(n).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+  const linhas=funisDisp.map(fid=>{
+    const f=fInfo(fid);if(!f)return'';const au=dadosAuto[fid];
+    const tent=g(fid,'tent_novas')+g(fid,'tent_cadencia'),ef=g(fid,'efetivos'),ag=g(fid,'ag_mat')+g(fid,'ag_exp'),cv=g(fid,'convertidos'),vd=g(fid,'vendido'),lista=au?au.lista_total:g(fid,'lista_total');
+    const temPerfil=!!FUNIL_PARA_PERFIL_CAMPANHA[fid];
+    return `<tr><td style="font-weight:700;color:${f.cor}">${f.nome}</td><td>${tent}</td><td>${ef}</td><td>${ag}</td><td>${cv}</td><td>${brl(vd)}</td>
+      <td>${temPerfil?`<input type="number" min="0" value="${lista}" data-fid="${fid}" data-kb="${lista}" oninput="resumoListaAviso(this)" style="width:70px"><div class="rs-av" id="rsav-${fid}" style="font-size:11px;color:#b45309"></div>`:'—'}</td></tr>`;
+  }).join('');
+  const ultimo=consRegs(ac(),cid).reduce((m,r)=>Math.max(m,r.dia||0),0);
+  const diaEl=document.getElementById('lanc-dia');if(diaEl&&!diaEl.value)diaEl.value=Math.min(21,ultimo+1||1);
+  box.innerHTML=`<div style="border:2px solid var(--or,#B3F400);border-radius:14px;padding:14px;margin:10px 0 14px;background:rgba(217,30,24,.04)">
+    <div style="font-weight:800;font-size:18px;margin-bottom:2px">📋 Resumo do seu dia</div>
+    <div style="font-size:13px;opacity:.8;margin-bottom:10px">Confira com o seu caderno: tentativas, contatos e agendamentos. Os números vêm dos seus cards e das vendas que você lançou hoje.</div>
+    <div style="overflow:auto"><table style="width:100%;border-collapse:collapse;font-size:14px" class="rs-tab"><thead><tr style="text-align:left;font-size:12px;opacity:.7"><th>Funil</th><th>Tentativas</th><th>Contatos</th><th>Agendamentos</th><th>Vendas</th><th>Vendido</th><th>Lista no Kanban</th></tr></thead><tbody>${linhas}</tbody></table></div>
+    <div style="font-size:12px;opacity:.75;margin-top:8px">Vendas de hoje: <b>${vendas.length}</b>. Esqueceu alguma? <a href="#" onclick="lancarRecebimentoPeloHub();return false">💰 Lançar recebimento</a></div>
+    <label style="display:flex;gap:8px;align-items:center;margin-top:12px;font-size:14px;cursor:pointer"><input type="checkbox" id="rs-ok" style="width:18px;height:18px"> Conferi com o meu caderno e está certo</label>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn-or" onclick="confirmarResumoLanc()">✅ Confirmar e enviar para o relatório</button><button class="btn-gh" onclick="document.querySelectorAll('.lanc-funil-body').forEach(b=>b.style.display='block');document.getElementById('lanc-funis-body').scrollIntoView({behavior:'smooth'})">✎ Ajustar manualmente</button></div>
+  </div>`;
+}
+function resumoListaAviso(inp){
+  const fid=inp.dataset.fid,kb=parseInt(inp.dataset.kb)||0,v=parseInt(inp.value)||0,el=document.getElementById('rsav-'+fid);
+  if(!el)return;
+  if(v>kb)el.innerHTML=`Faltam <b>${v-kb}</b> no Kanban. Cadastre os leads que faltam e depois reabra o resumo. <a href="#" onclick="abrirCampanhas();return false">Abrir Kanban</a>`;
+  else if(v<kb)el.innerHTML=`O Kanban tem <b>${kb-v}</b> a mais. Confira se algum card já foi concluído.`;
+  else el.innerHTML='';
+}
+function confirmarResumoLanc(){
+  if(!document.getElementById('rs-ok').checked){toast('Marque "Conferi com o meu caderno" para enviar',true);return}
+  const av=[...document.querySelectorAll('.rs-av')].filter(e=>e.innerHTML.trim()).length;
+  if(av&&!confirm('A lista informada é diferente da lista do Kanban. Enviar mesmo assim?'))return;
+  lancarDia();
+}
+function lancarRecebimentoPeloHub(){
+  if(!sessao||!sessao.id){toast('Faça login primeiro.',true);return}
+  window.location.href=`campanhas.html?uid=${encodeURIComponent(sessao.id)}&aba=vendas&novo=1`;
 }
 function toggleLancFunilBody(fid){
   const body=document.getElementById('body-'+fid);
@@ -2239,7 +2365,7 @@ function renderPainel(a){
   const regs=a.registros||[];
   // Dias corridos = desde a data de início do Desafio Ativo (planejada pelo gestor).
   // Dias de CRM ativo = quantos dias distintos, desde o início, tiveram pelo menos
-  // 1 tentativa (nova ou de cadência) lançada por qualquer consultora, em qualquer
+  // 1 tentativa (nova ou de cadência) lançada por qualquer consultor(a), em qualquer
   // funil, derivado do que já é preenchido, sem exigir campo/pergunta extra.
   let diasCorridos=0,diasComCRM=0;
   if(a.desafio_inicio){
@@ -2336,7 +2462,7 @@ function renderPainel(a){
   if(evolChart)evolChart.destroy();
   const byDia={};for(let d=1;d<=21;d++)byDia[d]=0;
   regs.forEach(r=>{if(!r.funis)return;const m=Object.values(r.funis).reduce((s,fd)=>s+(fd.convertidos||0),0);byDia[r.dia]=(byDia[r.dia]||0)+m});
-  evolChart=new Chart(document.getElementById('ch-evol'),{type:'bar',data:{labels:Array.from({length:21},(_,i)=>`D${i+1}`),datasets:[{label:'Matrículas',data:Array.from({length:21},(_,i)=>byDia[i+1]),backgroundColor:'rgba(179,244,0,0.55)',borderColor:'#B3F400',borderWidth:1,borderRadius:3}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{color:'#666',font:{size:9}},grid:{color:'rgba(255,255,255,0.04)'}},y:{ticks:{color:'#666',precision:0},grid:{color:'rgba(255,255,255,0.04)'},beginAtZero:true}}}});
+  evolChart=new Chart(document.getElementById('ch-evol'),{type:'bar',data:{labels:Array.from({length:21},(_,i)=>`D${i+1}`),datasets:[{label:'Matrículas',data:Array.from({length:21},(_,i)=>byDia[i+1]),backgroundColor:'rgba(179,244,0,0.55)',borderColor:'#B3F400',borderWidth:1,borderRadius:3}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{color:'#666',font:{size:9}},grid:{color:pfCor('grade')}},y:{ticks:{color:'#666',precision:0},grid:{color:pfCor('grade')},beginAtZero:true}}}});
   renderPainelFunis();
 }
 
@@ -2661,15 +2787,24 @@ function renderConsGrid(a){
 // ══ TREINADORES(AS) ══
 const GRAU_TR={estagio_aprendiz:'Estagiário(a)',estagio_remunerado:'Estagiário(a)',provisionado:'Provisionado(a)',formado:'Formado(a)'};
 const NIVEL_TR={estagio_treinador:'Estágio/Treinador(a)',treinador_efetivo:'Treinador(a) Efetivo',treinador_avaliador:'Avaliador(a)',treinador_lider:'Líder',coordenador_equipe:'Coordenador(a)'};
-let treinMet={};let trGrauSel='';
+let treinMet={};let trGrauSel='';let treinRetAviso=null;
+// Carteira e Lançamento do dia vêm da Área do Treinador (Retenção); convertidas, do Controle de Experiências
+async function atualizarTreinRet(){
+  const a=db.acs&&db.acs[acId];if(!a||!window.RH)return;
+  const hub=Object.entries(a.treinadores||{}).map(([id,t])=>({id,nome:t.nome}));if(!hub.length)return;
+  const r=await RH.dados(hub);treinRetAviso=r.conectado?null:r.motivo;
+  hub.forEach(h=>{const m=treinMet[h.id]=treinMet[h.id]||{al:0,ex:0,cv:0};const p=r.porHub[h.id];
+    m.ret=!!p;if(p){m.al=p.carteira;m.exLanc=p.exp_mes;m.nv=p.novos_mes}else{m.al=null;m.exLanc=null;m.nv=null}});
+  renderTreinadoresGrid(a);
+}
 function renderTreinadoresGrid(a){
   const el=document.getElementById('treinadores-grid');if(!el)return;
   const en=Object.entries(a.treinadores||{});
   const inat=Object.entries(a.treinInativos||{});
   const blocoInat=inat.length?`<div style="grid-column:1/-1;margin-top:6px;padding:12px 14px;border:1px dashed var(--bd);border-radius:10px"><div style="font-size:12px;font-weight:700;color:var(--td);margin-bottom:8px">Inativos(as) · ${inat.length}</div>${inat.map(([iid,it])=>{const inm=it.nome.replace(/'/g,"\\'");return `<div style="display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--bd)"><span style="flex:1;font-size:13px;color:var(--td)">${it.nome}</span><button class="btn-gh btn-sm" style="font-size:11px;padding:3px 10px" onclick="inativarTreinador('${iid}','${inm}',true)">▶ Reativar</button><button class="btn-gh btn-sm" style="font-size:11px;padding:3px 10px;color:var(--re)" onclick="excluirTreinador('${iid}','${inm}')">🗑 Excluir</button></div>`}).join('')}</div>`:'';
   if(!en.length){el.innerHTML='<div style="color:var(--td);font-size:13px;padding:20px 0">Nenhum(a) treinador(a) ativo(a).</div>'+blocoInat;return}
-  el.innerHTML=en.map(([id,t])=>{
-    const m=treinMet[id]||{al:0,ex:0,cv:0};
+  el.innerHTML=(treinRetAviso&&window.RH?RH.aviso(treinRetAviso):'')+en.map(([id,t])=>{
+    const m=treinMet[id]||{al:null,ex:0,cv:0};const v=x=>(x===null||x===undefined)?'-':x;
     const taxa=m.ex>0?Math.round(m.cv/m.ex*100):0;
     const corTx=m.ex===0?'var(--td)':taxa>=50?'var(--gr)':taxa>=30?'var(--am)':'var(--re)';
     const grau=GRAU_TR[t.grau]||'';
@@ -2689,10 +2824,13 @@ function renderTreinadoresGrid(a){
         <button class="btn-gh btn-sm" style="font-size:11px;padding:3px 10px" onclick="inativarTreinador('${id}','${nm}',false)">⏸ Inativar</button>
         <button class="btn-gh btn-sm" style="font-size:11px;padding:3px 10px;color:var(--re)" onclick="excluirTreinador('${id}','${nm}')">🗑 Excluir</button>
       </div>
-      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:0 14px 14px">
-        <div style="background:var(--s2);border-radius:8px;padding:10px;text-align:center"><div style="font-size:22px;font-weight:700;color:var(--tx)">${m.al}</div><div style="font-size:10px;color:var(--td)">Alunos na carteira</div></div>
-        <div style="background:var(--s2);border-radius:8px;padding:10px;text-align:center"><div style="font-size:22px;font-weight:700;color:var(--tx)">${m.ex}</div><div style="font-size:10px;color:var(--td)">Experiências realizadas</div></div>
-        <div style="background:var(--s2);border-radius:8px;padding:10px;text-align:center"><div style="font-size:22px;font-weight:700;color:${corTx}">${m.cv}</div><div style="font-size:10px;color:var(--td)">Convertidas${m.ex>0?' · '+taxa+'%':''}</div></div>
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:0 14px 6px">
+        <div style="background:var(--s2);border-radius:8px;padding:10px 6px;text-align:center"><div style="font-size:22px;font-weight:700;color:var(--tx)">${v(m.al)}</div><div style="font-size:10px;color:var(--td);line-height:1.25">Alunos na carteira</div></div>
+        <div style="background:var(--s2);border-radius:8px;padding:10px 6px;text-align:center"><div style="font-size:22px;font-weight:700;color:var(--tx)">${v(m.exLanc)}</div><div style="font-size:10px;color:var(--td);line-height:1.25">Experiências no mês</div></div>
+        <div style="background:var(--s2);border-radius:8px;padding:10px 6px;text-align:center"><div style="font-size:22px;font-weight:700;color:var(--tx)">${v(m.nv)}</div><div style="font-size:10px;color:var(--td);line-height:1.25">Alunos novos no mês</div></div>
+        <div style="background:var(--s2);border-radius:8px;padding:10px 6px;text-align:center"><div style="font-size:22px;font-weight:700;color:${corTx}">${m.cv}</div><div style="font-size:10px;color:var(--td);line-height:1.25">Convertidas${m.ex>0?" · "+taxa+"%":""}</div></div>
+      </div>
+      <div style="font-size:10.5px;color:var(--td);padding:0 14px 12px">${m.ret===false&&!treinRetAviso?'⚠️ Não achei este nome na Área do Treinador. Confira se o cadastro lá tem o mesmo nome ou e-mail.':'Carteira e lançamentos: Área do Treinador · convertidas: Controle de Experiências'}</div>
       </div>
     </div>`}).join('');
   el.innerHTML+=blocoInat;
@@ -2924,7 +3062,7 @@ function renderRanking(){
   el.innerHTML=all.map((c,i)=>`<div class="rank-item"><div class="rank-pos ${pc[i]||'rest'}">${i+1}</div><div><div class="rank-nm">${c.nome}</div>${isAdmin()?`<div class="rank-ac">${c.academia}</div>`:''}</div><div class="rank-bw"><div class="rank-bar" style="width:${Math.round(c.mat/maxMat*100)}%"></div></div><div style="font-size:10px;color:var(--td);min-width:44px;text-align:right">${c.mat}${c.meta_tipo!=='treino'?'/'+c.meta:''}</div><div class="rank-val">${c.mat}</div></div>`).join('');
   if(rankChart)rankChart.destroy();
   const wrap=document.getElementById('ch-rank-wrap');wrap.style.height=Math.max(180,all.length*44+60)+'px';
-  rankChart=new Chart(document.getElementById('ch-rank'),{type:'bar',data:{labels:all.map(c=>c.nome.split(' ')[0]),datasets:[{label:'Matrículas',data:all.map(c=>c.mat),backgroundColor:all.map((_,i)=>i===0?'#B3F400':'rgba(179,244,0,0.38)'),borderRadius:4},{label:'Meta',data:all.map(c=>c.meta_tipo==='treino'?0:c.meta),backgroundColor:'rgba(255,255,255,0.07)',borderColor:'rgba(255,255,255,0.18)',borderWidth:1,borderRadius:4}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{color:'#666'},grid:{color:'rgba(255,255,255,0.04)'}},y:{ticks:{color:'#666',precision:0},grid:{color:'rgba(255,255,255,0.04)'},beginAtZero:true}}}});
+  rankChart=new Chart(document.getElementById('ch-rank'),{type:'bar',data:{labels:all.map(c=>c.nome.split(' ')[0]),datasets:[{label:'Matrículas',data:all.map(c=>c.mat),backgroundColor:all.map((_,i)=>i===0?'#B3F400':'rgba(179,244,0,0.38)'),borderRadius:4},{label:'Meta',data:all.map(c=>c.meta_tipo==='treino'?0:c.meta),backgroundColor:'rgba(255,255,255,0.07)',borderColor:'rgba(255,255,255,0.18)',borderWidth:1,borderRadius:4}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{color:'#666'},grid:{color:pfCor('grade')}},y:{ticks:{color:'#666',precision:0},grid:{color:pfCor('grade')},beginAtZero:true}}}});
 }
 
 // ══ ADMIN PANEL ══
@@ -2978,7 +3116,7 @@ async function renderAdminPanel(){
   if(acsChart)acsChart.destroy();
   const sorted=entries.map(([,a])=>({nome:a.nome.split(' ')[0],mat:acMat(a)})).sort((x,y)=>y.mat-x.mat);
   const wrap=document.getElementById('ch-acs-wrap');wrap.style.height=Math.max(180,sorted.length*44+60)+'px';
-  acsChart=new Chart(document.getElementById('ch-acs'),{type:'bar',data:{labels:sorted.map(x=>x.nome),datasets:[{label:'Matrículas',data:sorted.map(x=>x.mat),backgroundColor:sorted.map((_,i)=>i===0?'#B3F400':'rgba(179,244,0,0.4)'),borderRadius:4}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{color:'#666'},grid:{color:'rgba(255,255,255,0.04)'}},y:{ticks:{color:'#666',precision:0},grid:{color:'rgba(255,255,255,0.04)'},beginAtZero:true}}}});
+  acsChart=new Chart(document.getElementById('ch-acs'),{type:'bar',data:{labels:sorted.map(x=>x.nome),datasets:[{label:'Matrículas',data:sorted.map(x=>x.mat),backgroundColor:sorted.map((_,i)=>i===0?'#B3F400':'rgba(179,244,0,0.4)'),borderRadius:4}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{color:'#666'},grid:{color:pfCor('grade')}},y:{ticks:{color:'#666',precision:0},grid:{color:pfCor('grade')},beginAtZero:true}}}});
 }
 
 // ══ CONTRATO / ASSINATURA (controle manual, versão MVP) ══
@@ -3262,10 +3400,10 @@ async function excluirAcademiaCompleta(acId2,nomeAc){
 }
 
 // ══ ACESSO DE CONSULTOR(A) CRM-VENDAS, até 5 por academia ══
-// Cada consultora pode ter (opcionalmente) uma conta de login própria (role='consultor'),
+// Cada consultor(a) pode ter (opcionalmente) uma conta de login própria (role='consultor'),
 // vinculada pelo campo gestores.consultora_id. Isso dá acesso individual à Central de
 // Campanhas, filtrado só pros cards dela.
-// ══ DETALHE DA CONSULTORA, dados AO VIVO do módulo de Campanhas, por funil ══
+// ══ DETALHE DO(A) CONSULTOR(A), dados AO VIVO do módulo de Campanhas, por funil ══
 // Sem campo duplicado: tudo aqui é lido direto de campanha_cards/campanha_ondas/campanhas.
 const FUNIS_CAMPANHAS=[
   {p:'leads',label:'Leads Novos'},
@@ -3635,7 +3773,7 @@ async function finalizarDesafio(){
     });
     // 2. Deleta todos os registros da academia
     await fetch(`${SB_URL}/rest/v1/registros?academia_id=eq.${acId}`,{method:'DELETE',headers:{...H,'Prefer':''}});
-    // 3. Zera lista dos funis em todas as consultoras
+    // 3. Zera lista dos funis em todos os consultores
     const updates=Object.keys(a.consultoras).map(cid=>
       fetch(`${SB_URL}/rest/v1/consultoras?id=eq.${cid}`,{method:'PATCH',headers:H,body:JSON.stringify({lista:{}})})
     );
@@ -3717,8 +3855,44 @@ function exportCSV(){
   toast('CSV exportado!');
 }
 
+// ══ TREINAMENTO DO(A) CONSULTOR(A) (slides) ══
+const tf=(arr)=>'<div class="tflow">'+arr.map((x,i)=>(i?'<span class="a">→</span>':'')+'<div class="b '+(x[2]||'')+'">'+x[0]+(x[1]?'<small>'+x[1]+'</small>':'')+'</div>').join('')+'</div>';
+const TREIN=[
+ {ic:'🛡️',t:'Você é quem cuida do cliente',l:'Cada pessoa que procura a academia é uma chance de mudar a vida de alguém. Você é a primeira pessoa que ela encontra.',b:'<ul><li>Todo mundo que entra em contato é um <b>lead</b>.</li><li>Lead sem registro é lead perdido.</li><li>Seu trabalho todo dia: <b>atender bem, registrar e dar continuidade</b>.</li></ul><div class="tnota">Neste treinamento você vai ver, passo a passo, onde começa e onde termina a sua rotina. Leia com calma e, se puder, abra o sistema ao lado e vá testando.</div>'},
+ {ic:'🗺️',t:'Sua rotina em um desenho',l:'É sempre a mesma ordem, todos os dias.',b:tf([['1 · Abrir o Meu dia','agendamentos e pendências'],['2 · Trabalhar um funil por vez','ciclos de 1 hora'],['3 · Registrar cada tentativa','no card, na hora'],['4 · Lançar o dia','no fim do expediente','g']])+'<div class="tnota">Se chegar <b>lead novo</b> a qualquer momento: pare tudo, atenda, registre e volte. Você vai ver isso nos próximos slides.</div>'},
+ {ic:'✅',t:'Regra de ouro do lead',l:'Quatro coisas, sempre, sem exceção:',b:'<ul><li class="ok"><b>1 · Registrar no mesmo dia.</b> Chegou hoje, entra no sistema hoje.</li><li class="ok"><b>2 · Ter consultor(a) responsável.</b> Todo lead tem dono: você.</li><li class="ok"><b>3 · Origem sempre clara.</b> De onde veio? Visita, WhatsApp, Instagram, indicação…</li><li class="ok"><b>4 · Próximo contato já agendado.</b> Sem data, o lead some do seu Meu dia.</li></ul>'},
+ {ic:'🚨',t:'Lead novo é prioridade absoluta',l:'Não importa o que você está fazendo. Lead novo passa na frente.',b:tf([['Você está trabalhando um funil'],['Chega lead novo','WhatsApp ou visita pessoal','y'],['Pare e atenda agora','texto + áudio, ou receba a visita','g'],['Registre o lead','SCA → Kanban'],['Volte ao funil','de onde parou']])+'<ul><li>Principalmente <b>visita pessoal</b>: quem está na sua frente é a prioridade número um.</li><li>Depois de atender e registrar, volte para o funil que estava fazendo. Não é difícil de organizar.</li></ul>'},
+ {ic:'🆕',t:'O caminho do lead novo',l:'Chegou alguém? Siga este caminho:',b:tf([['1 · Atenda','texto no WhatsApp + áudio'],['2 · Cadastre no SCA','sistema da academia','y'],['3 · Cadastre no Kanban','Campanhas → + Adicionar card'],['4 · Marque a origem','de onde ele veio'],['5 · Próximo contato','data marcada','g']])+'<div class="tnota">No Kanban o sistema pergunta "já cadastrou no SCA?". Primeiro o SCA, depois o Kanban.</div>'},
+ {ic:'📍',t:'A origem do lead',l:'Saber de onde veio permite saber o que está funcionando.',b:'<ul><li><b>Visita pessoal</b> · veio até a academia</li><li><b>WhatsApp tráfego pago</b> · veio de anúncio</li><li><b>WhatsApp orgânico</b> · veio por conta própria</li><li><b>Instagram / Facebook DM</b> · chegou pela rede social</li><li><b>Telefone receptivo</b> · ligou para a academia</li><li><b>Indicação</b> · um aluno indicou</li></ul><div class="tnota">Na dúvida, pergunte: "Como você conheceu a academia?" Anote a resposta.</div>'},
+ {ic:'↩️',t:'Reconexão: contato antigo',l:'No "pente fino" do WhatsApp você acha conversas antigas. Elas também viram lead no Kanban.',b:tf([['Escolha "Reconexão"','no cadastro do card'],['Data antiga','de quando a pessoa apareceu antes','y'],['Script de Retomada','nunca de primeiro contato','g'],['Texto + áudio','próximo contato marcado']])+'<ul><li>A pessoa já falou com a gente. A mensagem é diferente de um lead novo.</li><li>O card já mostra o script certo da biblioteca.</li></ul>'},
+ {ic:'🧭',t:'Os funis',l:'Cada pessoa está em um funil. Confirme sempre na faixa do topo do card.',b:'<ul><li>🆕 <b>Lead novo</b> · chegou agora</li><li>↩️ <b>Reconexão</b> · contato antigo que esfriou</li><li>🔁 <b>Ex-aluno</b> · quem já treinou e saiu</li><li>🔔 <b>Renovação</b> · aluno perto do vencimento</li></ul><div class="tnota">Funil certo = script certo. O card busca sozinho a mensagem da Biblioteca de scripts para o funil escolhido.</div>'},
+ {ic:'⏱️',t:'Um funil por vez: ciclos de 1 hora',l:'Foco rende mais do que pular de um lado para outro.',b:tf([['Escolha um funil','ex.: leads novos'],['1 hora direto','só nele, sem se dispersar','g'],['Pausa curta','e escolha o próximo funil']])+'<ul><li>Abra o <b>Meu dia</b> e trabalhe só os cards daquele funil.</li><li>Lead novo chegou? Atende primeiro (slide anterior) e depois volta.</li></ul>'},
+ {ic:'📞',t:'Cada tentativa de contato',l:'Mensagem, ligação ou os dois. Toda tentativa conta e precisa ser marcada.',b:tf([['Enviou mensagem','texto'],['Ligou','pessoa não atendeu','y'],['Áudio na hora','logo depois da ligação','g'],['Registrou','no card']])+'<ul><li class="ok">Ligou e <b>não atendeu</b>? Envie um <b>áudio imediatamente</b>. Assim a pessoa sabe quem tentou ligar e o contato fica mais próximo.</li><li class="ok"><b>No card:</b> marque cada tentativa (Registrar e salvar).</li><li class="ok"><b>No seu caderno:</b> anote o dia e o funil e faça um risquinho para cada tentativa, cada contato (quem respondeu ou atendeu) e cada agendamento. No fim do dia, é só somar.</li></ul>'},
+ {ic:'🎙️',t:'Texto + áudio, sempre',l:'São dois envios. Os dois.',b:'<ul><li class="ok">Lead novo ou reconexão: <b>texto no WhatsApp + áudio</b>.</li><li class="ok">O card já mostra o script sugerido. Se faltar o áudio, grave um curto (20 a 30 segundos) com a mesma ideia.</li><li class="ok"><b>Confirmação de agendamento nunca pergunta "você vem?".</b> Afirma: "estamos preparando algo legal para você".</li></ul>'},
+ {ic:'📅',t:'Agendamentos: o que conta',l:'Dois tipos entram na sua produtividade:',b:tf([['Experiência','dia em que ela inicia a experiência'],['Visita / matrícula','vem conhecer, tomar um café, fechar o plano','y']])+'<ul><li>Na hora de agendar, <b>marque data e hora</b> no card.</li><li>Quando a pessoa vem, marque <b>compareceu</b>. Quando não vem, marque <b>não compareceu</b>.</li></ul>'},
+ {ic:'🌅',t:'O dia seguinte ao agendamento',l:'O Meu dia mostra o que ficou para resolver.',b:tf([['Ontem tinha agendamento'],['Veio?','✅ ou ❌','y'],['Veio → peça feedback','mensagem pronta','g'],['Não veio → reagende','script de reconexão','g']])+'<div class="tnota">Quem não veio não está perdido. Reconecte e marque nova data.</div>'},
+ {ic:'📋',t:'Seu Meu dia em 3 blocos',l:'Tudo o que precisa fazer hoje, em ordem:',b:'<ul><li><b>1 · Agendamentos de dias anteriores</b> · veio ou não veio, feedback ou reagendar</li><li><b>2 · Agendamentos de hoje</b> · enviar a confirmação</li><li><b>3 · O resto do dia</b> · retornos, cadências e primeiras tentativas da lista</li></ul>'},
+ {ic:'🔢',t:'Os números do seu dia',l:'Cada consultor(a) tem o seu caderno. Se você anotar enquanto trabalha, o fim do dia sai em minutos.',b:'<ul><li class="ok"><b>Caderno:</b> data, funil e risquinhos de tentativas, contatos e agendamentos.</li><li><b>Tentativas</b> · quantas vezes você tentou contato</li><li><b>Contatos efetivos</b> · quantos <b>responderam ou atenderam</b> no mesmo dia</li><li><b>Agendamentos</b> · quantos marcaram experiência ou visita</li></ul>'+tf([['Tentativas'],['Contatos','responderam ou atenderam'],['Agendamentos','','g']])},
+ {ic:'💰',t:'Recebeu um plano? Lance na hora',l:'Todo plano que você receber vira uma linha no caixa, com o nome de quem pagou.',b:'<ul><li class="ok"><b>Nome completo</b> do aluno</li><li class="ok"><b>Tipo:</b> plano novo, renovação ou rematrícula (ex-aluno voltando)</li><li class="ok"><b>Plano:</b> anual, mensal, especial…</li><li class="ok"><b>Valor</b> e <b>forma de pagamento</b></li><li class="ok"><b>Quem recebeu</b> e o(a) <b>consultor(a) responsável</b> pelo cliente ou lead</li></ul><div class="tnota">Pode ser até uma mensalidade. No fim do dia, o resumo já usa essas vendas para preencher o seu relatório.</div>'},
+ {ic:'✍️',t:'Fim do dia: lançar o dia',l:'Cada consultor(a) lança o seu relatório.',b:'<ul><li>Clique em <b>Lançar Dia</b> (botão vermelho no topo).</li><li>Veja o <b>Resumo do seu dia</b> e confira com o seu caderno: tentativas, contatos, agendamentos e vendas.</li><li>Se estiver certo, marque "Conferi" e <b>envie para o relatório</b>. Se não, clique em Ajustar.</li><li>Se a sua lista for diferente da do Kanban, cadastre os leads que faltam.</li><li>Depois acompanhe em <b>Meu resultado</b> como você está evoluindo.</li></ul>'},
+ {ic:'🎯',t:'Checklist para o treinamento de amanhã',l:'Se você leu isto, você já tem tudo pronto. Confira:',b:'<ul><li class="ok">Sei que todo contato é um lead e que registro no mesmo dia.</li><li class="ok">Sei que lead novo é prioridade, principalmente a visita pessoal.</li><li class="ok">Sei o caminho: SCA → Kanban → origem → próximo contato.</li><li class="ok">Sei trabalhar um funil por vez, em ciclos de 1 hora.</li><li class="ok">Sei que ligou e não atendeu = áudio na hora.</li><li class="ok">Sei o que lançar no fim do dia.</li></ul><div class="tnota">Dúvidas? Anote e leve para a reunião. 💪</div>'}
+];
+let treinI=0;
+function abrirTreinamento(i){treinI=i||0;document.getElementById('trein-ov').classList.add('show');treinMostrar()}
+function fecharTreinamento(){document.getElementById('trein-ov').classList.remove('show')}
+function treinIr(d){const n=TREIN.length;if(treinI+d>=n){fecharTreinamento();return}if(treinI+d<0)return;treinI+=d;treinMostrar()}
+function treinMostrar(){
+  const sl=TREIN[treinI],n=TREIN.length;
+  document.getElementById('trein-body').innerHTML='<div class="ic">'+sl.ic+'</div><h2>'+sl.t+'</h2><div class="lead">'+sl.l+'</div>'+sl.b;
+  document.getElementById('trein-body').scrollTop=0;
+  document.getElementById('trein-prog').style.width=((treinI+1)/n*100)+'%';
+  document.getElementById('trein-cnt').textContent='Slide '+(treinI+1)+' de '+n;
+  document.getElementById('trein-v').style.visibility=treinI?'visible':'hidden';
+  document.getElementById('trein-p').textContent=treinI===n-1?'Concluir ✔':'Próximo →';
+}
+document.addEventListener('keydown',e=>{const o=document.getElementById('trein-ov');if(!o||!o.classList.contains('show'))return;if(e.key==='Escape')fecharTreinamento();if(e.key==='ArrowRight')treinIr(1);if(e.key==='ArrowLeft')treinIr(-1)});
 // TABS / MODAIS / TOAST
-const TABS=['geral','vendasmkt','retencao','painel','alunos','areatreinador','briefing','planejamento','diagnostico','funis','consultoras','relatorio','ranking','admin','ferramentas','ajuda'];
+const TABS=['inicio','geral','vendasmkt','retencao','painel','alunos','areatreinador','briefing','planejamento','diagnostico','funis','consultoras','relatorio','ranking','admin','ferramentas','ajuda'];
 function switchTab(t){TABS.forEach(x=>{document.getElementById('pan-'+x).classList.toggle('active',x===t)});document.querySelectorAll('.tab').forEach(el=>el.classList.toggle('active',el.dataset.tab===t));if(t==='ferramentas')renderFerramentas();if(t==='planejamento')initPlanejamento();if(t==='diagnostico')initDiagnostico();if(t==='alunos')carregarAlunos();if(t==='geral')carregarGeral();if(t==='vendasmkt')carregarVendasMkt();if(t==='retencao')carregarRetencao();if(t==='briefing')initBriefing();if(t==='areatreinador')renderAreaTreinador();tourEquipeHub(t);}
 
 // ══════════════════════════════════════
@@ -4141,13 +4315,16 @@ async function carregarRetencao(){
   if(!acAtual())return;
   const mesAtual=new Date().toISOString().slice(0,7);
   const hoje=new Date();
-  const [alunos,exps,treins,planRows]=await Promise.all([
+  let [alunos,exps,treins,planRows]=await Promise.all([
     sbGet('alunos',`academia_id=eq.${acAtual()}`),
     sbGet('experiencias',`academia_id=eq.${acAtual()}`),
     sbGet('treinadores',`academia_id=eq.${acAtual()}`),
     sbGet('planejamento_mensal',`academia_id=eq.${acAtual()}&mes_referencia=eq.${mesAtual}-01`)
   ]);
   const plan=planRows[0];
+  // Carteira real: Área do Treinador (Retenção). Sem conexão, avisa em vez de mostrar zero.
+  const R=window.RH?await RH.dados(treins.filter(t=>t.ativo!==false).map(t=>({id:t.id,nome:t.nome}))):null;
+  if(R&&R.conectado){alunos=R.alunos.map(a=>({status:a.ativo?'ativo':'inativo',treinador_id:a.hubId,data_renovacao:a.vencimento}));treins=treins.filter(t=>t.ativo!==false)}
   const ativos=alunos.filter(a=>a.status==='ativo');
 
   const diasAte=(iso)=>{if(!iso)return Infinity;return Math.ceil((new Date(iso+'T00:00:00')-hoje)/86400000);};
@@ -4165,10 +4342,10 @@ async function carregarRetencao(){
   chRtRenov=new Chart(document.getElementById('ch-rt-renov'),{type:'bar',data:{
     labels:['Ciclo do mês ('+(plan?.ciclo_renovacao_dias||90)+' dias)'],
     datasets:[
-      {label:'A renovar',data:[plan?.a_renovar||0],backgroundColor:'rgba(255,255,255,.12)'},
+      {label:'A renovar',data:[plan?.a_renovar||0],backgroundColor:pfCor('neutro')},
       {label:'Renovados (encarteirados)',data:[plan?.renovados_encarteirados||0],backgroundColor:'#22c55e'},
       {label:'Renovados (não encarteirados)',data:[plan?.renovados_nao_encarteirados||0],backgroundColor:'#f59e0b'}
-    ]},options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{color:'#999',boxWidth:10,font:{size:10}}}},scales:{x:{ticks:{color:'#666'},grid:{color:'rgba(255,255,255,.04)'}},y:{ticks:{color:'#666'},grid:{display:false}}}}});
+    ]},options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{color:'#999',boxWidth:10,font:{size:10}}}},scales:{x:{ticks:{color:'#666'},grid:{color:pfCor('grade')}},y:{ticks:{color:'#666'},grid:{display:false}}}}});
 
   // Carteira por treinador
   document.getElementById('rt-carteira').innerHTML=treins.map(t=>{
@@ -4180,6 +4357,13 @@ async function carregarRetencao(){
       <div style="width:24px;text-align:right;font-weight:700">${n}</div>
     </div>`;
   }).join('')||'<div style="color:var(--td);font-size:12px">Nenhum(a) treinador(a) cadastrado(a).</div>';
+
+  if(R&&!R.conectado)document.getElementById('rt-carteira').innerHTML=RH.aviso(R.motivo);
+  if(R&&R.conectado&&R.semVinculo.length){
+    const sv=R.semVinculo;window._rtMostrarTeste=window._rtMostrarTeste||false;
+    document.getElementById('rt-carteira').innerHTML+=`<div style="margin-top:10px;font-size:11.5px;color:var(--td)"><a href="#" onclick="window._rtMostrarTeste=!window._rtMostrarTeste;carregarRetencao();return false" style="color:var(--td)">${window._rtMostrarTeste?'▾ Ocultar':'▸ Mostrar'} contas de teste (${sv.length})</a>
+      ${window._rtMostrarTeste?`<div style="margin-top:6px">${sv.map(x=>`<div style="padding:3px 0">${x.nome} · ${x.email||'sem e-mail'} · ${x.carteira} aluno(s), ${x.lanc_mes} lançamento(s) no mês</div>`).join('')}<div style="margin-top:4px">São contas da Área do Treinador sem cadastro no Hub. Ficam fora dos números da equipe.</div></div>`:''}</div>`;
+  }
 
   // % da carteira em dia
   document.getElementById('rt-emdia').innerHTML=treins.map(t=>{
@@ -4194,9 +4378,9 @@ async function carregarRetencao(){
   chRtExp=new Chart(document.getElementById('ch-rt-exp'),{type:'bar',data:{
     labels:treins.map(t=>t.nome.split(' ')[0]),
     datasets:[
-      {label:'Atendidas',data:treins.map(t=>exps.filter(e=>e.treinador_id===t.id).length),backgroundColor:'rgba(255,255,255,.12)'},
+      {label:R&&R.conectado?'Experiências no mês (lançamento)':'Atendidas',data:treins.map(t=>R&&R.conectado?((R.porHub[t.id]||{}).exp_mes||0):exps.filter(e=>e.treinador_id===t.id).length),backgroundColor:pfCor('neutro')},
       {label:'Convertidas',data:treins.map(t=>exps.filter(e=>e.treinador_id===t.id&&e.status==='convertida').length),backgroundColor:'#22c55e'}
-    ]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{color:'#999',boxWidth:10,font:{size:10}}}},scales:{x:{ticks:{color:'#666'},grid:{display:false}},y:{ticks:{color:'#666'},grid:{color:'rgba(255,255,255,.04)'},beginAtZero:true}}}});
+    ]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{color:'#999',boxWidth:10,font:{size:10}}}},scales:{x:{ticks:{color:'#666'},grid:{display:false}},y:{ticks:{color:'#666'},grid:{color:pfCor('grade')},beginAtZero:true}}}});
 }
 
 // ══════════════════════════════════════
@@ -4209,13 +4393,15 @@ async function carregarGeral(){
   const mesAtual=new Date().toISOString().slice(0,7);
   const anoAtual=mesAtual.slice(0,4);
   try{
-    const [registros, planRows, alunos, despesas, npsRows] = await Promise.all([
+    let [registros, planRows, alunos, despesas, npsRows] = await Promise.all([
       sbGet('registros',`academia_id=eq.${acAtual()}&data=gte.${anoAtual}-01-01`),
       sbGet('planejamento_mensal',`academia_id=eq.${acAtual()}&mes_referencia=eq.${mesAtual}-01`),
       sbGet('alunos',`academia_id=eq.${acAtual()}`),
       sbGet('centros_custo',`academia_id=eq.${acAtual()}&mes_referencia=eq.${mesAtual}-01`),
       sbGet('nps_respostas',`academia_id=eq.${acAtual()}`)
     ]);
+    const acG=db.acs&&db.acs[acId];const RG=window.RH&&acG?await RH.dados(Object.entries(acG.treinadores||{}).map(([id,t])=>({id,nome:t.nome}))):null;
+    if(RG&&RG.conectado)alunos=RG.alunos.map(x=>({status:x.ativo?'ativo':'inativo'}));
     const plan=planRows&&planRows[0];
 
     // ---- Total vendido (mês atual) e série mensal do ano ----
@@ -4248,7 +4434,7 @@ async function carregarGeral(){
 
     // ---- Alunos ----
     const ativos=(alunos||[]).filter(a=>a.status==='ativo');
-    const novos=(alunos||[]).filter(a=>a.data_matricula&&a.data_matricula.slice(0,7)===mesAtual).length;
+    const novos=RG&&RG.conectado?RG.totais.novos_mes:(alunos||[]).filter(a=>a.data_matricula&&a.data_matricula.slice(0,7)===mesAtual).length;
     const perdidos=(alunos||[]).filter(a=>a.status!=='ativo').length;
     const ticket=ativos.length?ativos.reduce((s,a)=>s+Number(a.valor_plano||0),0)/ativos.length:0;
     document.getElementById('ge-ativos').textContent=ativos.length;
@@ -4260,7 +4446,7 @@ async function carregarGeral(){
     const mesesLbl=['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'].slice(0,idxMesAtual+1);
     const dadosMes=vendidoPorMes.slice(0,idxMesAtual+1);
     if(chGeFat)chGeFat.destroy();
-    chGeFat=new Chart(document.getElementById('ch-ge-fat'),{type:'line',data:{labels:mesesLbl,datasets:[{label:'Vendido',data:dadosMes,borderColor:'#B3F400',backgroundColor:'rgba(179,244,0,.15)',fill:true,tension:.3}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{color:'#666'},grid:{color:'rgba(255,255,255,.04)'}},y:{ticks:{color:'#666'},grid:{color:'rgba(255,255,255,.04)'},beginAtZero:true}}}});
+    chGeFat=new Chart(document.getElementById('ch-ge-fat'),{type:'line',data:{labels:mesesLbl,datasets:[{label:'Vendido',data:dadosMes,borderColor:'#B3F400',backgroundColor:'rgba(179,244,0,.15)',fill:true,tension:.3}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{color:'#666'},grid:{color:pfCor('grade')}},y:{ticks:{color:'#666'},grid:{color:pfCor('grade')},beginAtZero:true}}}});
 
     // ---- Planos vendidos (contagem por tipo, todos ativos) ----
     const tipoLbl={anual:'Anual',semestral:'Semestral',trimestral:'Trimestral',mensal:'Mensal',recorrencia:'Recorrência',especial:'Especial',outros:'Outros'};
@@ -4280,9 +4466,9 @@ async function carregarGeral(){
     if(chGeDespesas)chGeDespesas.destroy();
     const catsD=(despesas||[]).map(d=>d.categoria);
     chGeDespesas=new Chart(document.getElementById('ch-ge-despesas'),{type:'bar',data:{labels:catsD.length?catsD:['Sem dados'],datasets:[
-      {label:'Meta',data:(despesas||[]).map(d=>d.meta_mensal||0),backgroundColor:'rgba(255,255,255,.12)'},
+      {label:'Meta',data:(despesas||[]).map(d=>d.meta_mensal||0),backgroundColor:pfCor('neutro')},
       {label:'Realizado',data:(despesas||[]).map(d=>d.realizado_mensal||0),backgroundColor:'#B3F400'}
-    ]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{color:'#999',boxWidth:10,font:{size:10}}}},scales:{x:{ticks:{color:'#666',font:{size:10}},grid:{display:false}},y:{ticks:{color:'#666'},grid:{color:'rgba(255,255,255,.04)'},beginAtZero:true}}}});
+    ]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{color:'#999',boxWidth:10,font:{size:10}}}},scales:{x:{ticks:{color:'#666',font:{size:10}},grid:{display:false}},y:{ticks:{color:'#666'},grid:{color:pfCor('grade')},beginAtZero:true}}}});
 
     // ---- NPS ----
     const geral=(npsRows||[]).filter(n=>n.tipo==='geral');
@@ -5152,7 +5338,7 @@ function checkWelcome(){
 }
 function openM(id){
   if(id==='m-cons'){renderFunilChecks();renderConsManage();selMeta('planos');}
-  if(id==='m-lanc'){populateLancCons();document.getElementById('lanc-data').value=new Date().toISOString().slice(0,10);document.getElementById('lanc-funis-body').innerHTML='<div style="color:var(--td);font-size:12px">Selecione um(a) consultor(a).</div>';}
+  if(id==='m-lanc'){populateLancCons();document.getElementById('lanc-data').value=new Date().toISOString().slice(0,10);document.getElementById('lanc-resumo').innerHTML='';document.getElementById('lanc-funis-body').innerHTML='<div style="color:var(--td);font-size:12px">Selecione um(a) consultor(a).</div>';}
   document.getElementById(id).classList.add('open');
 }
 function closeM(id){document.getElementById(id).classList.remove('open')}
@@ -5283,6 +5469,16 @@ const AT_MODULOS=[
   {ic:'📈',nome:'Painel de Vendas',url:'retencao/painel_vendas.html',quem:'Consultor(a) e Gestor(a)',desc:'Funil de experiências e follow-ups.'},
   {ic:'🧭',nome:'Mapa do Sistema',url:'retencao/mapa_retencao.html',quem:'Todos',desc:'Como cada tela funciona, passo a passo.'}
 ];
+// ══ GUIA DO(A) CONSULTOR(A) (tela inicial) ══
+const TOUR_INICIO={id:'hub-consultora',passos:[
+  {el:'#pan-inicio h2',t:'Seu caminho de trabalho',x:'Esta tela é o seu ponto de partida todo dia. Siga sempre a mesma ordem e você não se perde.'},
+  {el:'.ini-card.destaque',t:'1 · Meu dia (comece aqui)',x:'Primeiro resolva os agendamentos de ontem (a pessoa veio ou não? peça feedback ou reagende). Depois confirme os de hoje, sem perguntar se ela vai. Por último, faça os retornos e as primeiras tentativas. <b>Tudo o que precisa fazer hoje está nessa tela.</b>'},
+  {el:()=>document.querySelectorAll('.ini-card')[1],t:'2 · Kanban',x:'Chegou lead novo? <b>Primeiro cadastre no SCA.</b> Depois adicione aqui no Kanban, escolhendo se é lead novo ou reconexão, e deixe sempre o próximo contato marcado. Dentro de cada card você vê o script certo (texto + áudio).'},
+  {el:()=>document.querySelectorAll('.ini-card')[2],t:'3 · Leads chegando',x:'Só para você acompanhar quem acabou de chegar. Não precisa mexer em nada aqui.'},
+  {el:()=>document.querySelectorAll('.ini-card')[3],t:'4 · Scripts',x:'Mensagens prontas por funil. Use quando precisar de uma opção de texto ou áudio diferente da que o card sugeriu.'},
+  {el:()=>document.querySelectorAll('.ini-card')[4],t:'5 · Gravar hoje',x:'Em breve: aqui vai aparecer o que gravar no dia para stories e reels. Por enquanto, não precisa fazer nada.'},
+  {el:()=>document.querySelectorAll('.ini-card')[5],t:'6 · Meu resultado',x:'Seus números: tentativas, contatos, agendamentos e matrículas. Olhe para acompanhar sua evolução.'},
+  {el:()=>document.querySelectorAll('.ini-card')[6],t:'7 · Lançar dia (no fim do dia)',x:'Antes de ir embora, lance o seu relatório do dia. Cada consultor(a) lança o seu.'}]};
 // ══ JORNADA GUIADA DA EQUIPE (aba Equipe, só gestão) ══
 const TOUR_HUB={id:'hub-equipe',antes:()=>{const g=document.getElementById('treinadores-grid');if(g)g.scrollIntoView({block:'center'})},passos:[
   {el:'#treinadores-grid',t:'Treinadores(as)',x:'Aqui está a sua equipe técnica.'},
@@ -5291,7 +5487,8 @@ const TOUR_HUB={id:'hub-equipe',antes:()=>{const g=document.getElementById('trei
   {el:'#btn-funcionamento',t:'🏢 Funcionamento',x:'Dias e horários em que a academia abre. Só os dias abertos contam como dia de lançamento.'},
   {el:'.tab[data-tab="areatreinador"]',t:'🏋️ Área do Treinador',x:'Conecta com a mesma senha do Hub. Verde = conectado. É de lá que sai o Lançamento do dia para o computador da musculação.'}]};
 function tourEquipeHub(t){
-  if(!window.GFTour)return;const gestao=sessao&&['gestor','admin'].includes(sessao.role);
+  if(!window.GFTour)return;
+  if(typeof isConsultor==='function'&&isConsultor()){GFTour.botao(TOUR_INICIO);if(t==='inicio'&&!document.querySelector('.modal-ov.open'))GFTour.primeiraVez(TOUR_INICIO);return}const gestao=sessao&&['gestor','admin'].includes(sessao.role);
   if(t==='consultoras'&&gestao){GFTour.botao(TOUR_HUB);if(!document.querySelector('.modal-ov.open'))GFTour.primeiraVez(TOUR_HUB)}
   else{const b=document.getElementById('gft-btn');if(b)b.remove()}
 }
@@ -5370,6 +5567,7 @@ async function atConfirmarSenha(){
   b.disabled=false;b.textContent='Entrar';
   if(!ok){err.textContent='Não entrou. Se você digitou a senha do Hub e não funcionou, a senha da Área do Treinador está diferente: peça ao suporte para igualar.';err.classList.add('show');return}
   closeM('m-ret');
+  if(window.RH){RH.limpar();atualizarTreinRet();if(document.getElementById('pan-retencao')?.classList.contains('active'))carregarRetencao()}
   await renderAreaTreinador();
   if(atPendente!==null){const m=AT_MODULOS[atPendente];atPendente=null;window.open(m.url,'_blank');}
 }
@@ -5392,4 +5590,8 @@ checkSessaoInicial();
 </script>
 <script src="ferramentas-gefit.js"></script>
 </body>
-</html>
+</html><div id="trein-ov" onclick="if(event.target===this)fecharTreinamento()"><div id="trein-box">
+<div id="trein-top"><b>🎓 Treinamento · sua rotina de consultora</b><button onclick="fecharTreinamento()" title="Fechar">✕</button></div>
+<div id="trein-bar"><i id="trein-prog"></i></div><div id="trein-body"></div>
+<div id="trein-nav"><button onclick="treinIr(-1)" id="trein-v">← Voltar</button><span class="cnt" id="trein-cnt"></span><button class="pri" onclick="treinIr(1)" id="trein-p">Próximo →</button></div>
+</div></div>
