@@ -82,6 +82,7 @@ select.fi-sel:focus{outline:none;border-color:var(--or)}
 .nav-group-label:first-child{padding-top:2px}
 .tab:hover{color:var(--tm);background:var(--s2)}.tab.active{color:var(--or);border-left-color:var(--or);background:var(--s2)}
 .tab-admin{display:none}.tab-admin.show{display:block}
+body:not(.gestao-pode) .gestao-only{display:none!important}
 .main{padding:24px 32px;margin-left:210px}
 @media(max-width:900px){.tabs{position:static;width:100%;flex-direction:row;flex-wrap:wrap;height:auto;bottom:auto}.main{margin-left:0}.nav-group-label{width:100%}}
 .panel{display:none}.panel.active{display:block}
@@ -437,6 +438,7 @@ body.role-consultor #painel-prod-time,body.role-consultor #painel-cons-filter{di
     <div class="tab" data-tab="areatreinador" onclick="switchTab('areatreinador')">🏋️ Área do Treinador</div>
 
     <div class="nav-group-label">⚙️ Sistema</div>
+    <div class="tab gestao-only" onclick="abrirContaAcademia()" title="Cadastro completo da academia: empresa, endereço, redes e estrutura digital (abre em nova aba, já logado)">🏢 Conta da academia ↗</div>
     <div class="tab tab-admin" id="tab-admin" data-tab="admin" onclick="switchTab('admin')">⚡ Todas as Academias</div>
     <div class="tab" data-tab="ferramentas" onclick="switchTab('ferramentas')" style="color:var(--gr)">🛠 Ferramentas & Scripts</div>
     <div class="tab" data-tab="ajuda" onclick="switchTab('ajuda')" style="color:var(--or)">❓ Ajuda</div>
@@ -1739,6 +1741,21 @@ function abrirCentralLeads(){
   window.open(`central-leads.html?uid=${encodeURIComponent(sessao.id)}${acParam()}`,'_blank');
 }
 function abrirConteudo(){window.open('conteudo.html','_blank');}
+function abrirContaAcademia(){
+  if(!sessao||!sessao.id){toast('Faça login primeiro.',true);return;}
+  window.open(`conta-academia.html?uid=${encodeURIComponent(sessao.id)}${acParam()}`,'_blank');
+}
+// Lembrete para completar a Conta da academia (só gestor/admin, uma vez por sessão).
+// Se a tabela ainda não existir ou não estiver liberada, não mostra nada.
+async function lembrarContaAcademia(){
+  try{
+    if(!sessao||!['gestor','admin'].includes(sessao.role)||!acAtual())return;
+    if(sessionStorage.getItem('lembrete_conta_'+acAtual()))return;
+    const r=await sbGet('contas_academia',`academia_id=eq.${encodeURIComponent(acAtual())}&select=completo_pct`);
+    const p=(r&&r[0])?r[0].completo_pct:0;
+    if(p<100){sessionStorage.setItem('lembrete_conta_'+acAtual(),'1');toast(`Conta da academia ${p}% completa. Complete em Sistema › Conta da academia.`);}
+  }catch(e){}
+}
 function abrirAgendaUnificada(){
   if(!sessao||!sessao.id){toast('Faça login primeiro.',true);return;}
   window.location.href=`controle-experiencias.html?uid=${encodeURIComponent(sessao.id)}${acParam()}&tab=agenda`;
@@ -1777,6 +1794,8 @@ async function iniciarApp(){
   document.getElementById('btn-add-cons-top').style.display='block';document.getElementById('btn-lancar-top').style.display='block';
   document.getElementById('loading-ov').classList.remove('hide');
   aplicarModoConsultor();
+  document.body.classList.toggle('gestao-pode',!!(sessao&&['gestor','admin'].includes(sessao.role)));
+  lembrarContaAcademia();
   await loadAll();
   checkWelcome();
 }
