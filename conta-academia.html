@@ -1,0 +1,279 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Conta da academia · Hub de Gestão</title><meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+*{box-sizing:border-box}
+:root{--preto:#0D0E0F;--azul:#003B8E;--verde:#B3F400;--borda:#E3E5E9;--cinza:#5B6370;--fundo:#F3F4F6}
+body{margin:0;background:var(--fundo);color:#14171C;font:15px/1.55 Inter,system-ui,sans-serif}
+html:not(.ok) .app{display:none}
+.top{background:var(--preto);color:#fff;border-bottom:3px solid var(--verde);position:sticky;top:0;z-index:10}
+.topin{max-width:1100px;margin:0 auto;padding:14px 24px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.top h1{font:600 21px 'Space Grotesk',sans-serif;margin:0}.top p{margin:2px 0 0;color:#B9BEC7;font-size:13px}
+.acoes{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.acoes a,.acoes button{color:#fff;text-decoration:none;border:1px solid #3A404B;background:none;border-radius:8px;padding:7px 12px;font:600 13.5px Inter,sans-serif;cursor:pointer;white-space:nowrap}
+.acoes .pri{background:var(--verde);border-color:var(--verde);color:#111}
+.prog{max-width:1100px;margin:0 auto;padding:0 24px 12px;display:flex;align-items:center;gap:12px;font-size:13px;color:#D1D5DB}
+.barra{flex:1;height:8px;background:#2A2F36;border-radius:99px;overflow:hidden}.barra i{display:block;height:100%;background:var(--verde);width:0;transition:width .3s}
+main{max-width:1100px;margin:0 auto;padding:20px 24px 40px;display:grid;grid-template-columns:220px minmax(0,1fr);gap:20px;align-items:start}
+nav.idx{position:sticky;top:120px;display:flex;flex-direction:column;gap:4px}
+nav.idx a{display:flex;justify-content:space-between;gap:8px;text-decoration:none;color:#14171C;font-size:14px;padding:8px 10px;border-radius:8px}
+nav.idx a:hover{background:#fff}nav.idx a .m{font-size:12px;color:var(--cinza)}nav.idx a .m.ok{color:#3F6212}
+.aviso{grid-column:1/-1;border-radius:12px;padding:12px 14px;font-size:14px}
+.aviso.local{background:#FFF7ED;border:1px solid #FED7AA}.aviso.info{background:#EEF3FB;border:1px solid #C9D6EE}
+section.blk{background:#fff;border:1px solid var(--borda);border-radius:14px;padding:20px;margin-bottom:16px;scroll-margin-top:130px}
+.blk h2{font:600 18px 'Space Grotesk',sans-serif;margin:0 0 2px}.blk .aj{font-size:13px;color:var(--cinza);margin:0 0 14px}
+.fl{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(210px,100%),1fr));gap:10px}
+label.f{display:block;font-size:13px;font-weight:500;color:#3A404B}
+label.f input,label.f select{display:block;margin-top:4px}
+label.f input,label.f select{width:100%;min-width:0;font:inherit;font-size:14px;padding:8px 10px;border:1px solid #CBD0D8;border-radius:8px;background:#fff}
+label.f input:focus,label.f select:focus{outline:2px solid var(--azul);border-color:var(--azul)}
+label.f .req{color:#B45309}
+.resp{display:grid;grid-template-columns:1.3fr 1fr 1fr 1.3fr 34px;gap:8px;align-items:end;margin-bottom:8px}
+.resp button,.mais{border:1px solid var(--borda);background:#fff;border-radius:8px;height:38px;cursor:pointer;font:600 13px Inter,sans-serif}
+.mais{padding:0 12px}
+.logo-l{display:flex;gap:16px;align-items:center;flex-wrap:wrap}.logo-prev{width:120px;height:120px;border-radius:14px;background:#000;display:flex;align-items:center;justify-content:center;overflow:hidden;color:#666;font-size:12px}.logo-prev img{max-width:90%;max-height:90%}
+.btn{font:600 14px Inter,sans-serif;border-radius:9px;padding:9px 14px;cursor:pointer;border:1px solid #14171C;background:#fff}
+/* estrutura digital */
+.it{border:1px solid var(--borda);border-radius:12px;padding:14px;margin-bottom:10px}
+.it-h{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.it-h b{font:600 15.5px 'Space Grotesk',sans-serif}.it-h .q{font-size:13px;color:var(--cinza);margin-top:2px}
+.seg{display:inline-flex;border:1px solid var(--borda);border-radius:9px;overflow:hidden;flex-shrink:0}
+.seg button{border:0;background:#fff;padding:7px 12px;font:600 13px Inter,sans-serif;cursor:pointer;color:#3A404B}
+.seg button+button{border-left:1px solid var(--borda)}
+.seg button.on[data-v=tem]{background:#ECFCCB;color:#3F6212}.seg button.on[data-v=nao]{background:#F3F4F6;color:#111}.seg button.on[data-v=naosei]{background:#FEF3C7;color:#92400E}
+.it .campo{margin-top:10px}
+details.guia{margin-top:10px;background:#F8FAFC;border:1px solid #E2E8F0;border-radius:10px;padding:0 12px}
+details.guia summary{cursor:pointer;font-weight:600;color:var(--azul);padding:10px 0;font-size:14px}
+.g-grid{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:14px;padding-bottom:12px}
+.g-grid h5{margin:8px 0 3px;font:600 12px Inter,sans-serif;text-transform:uppercase;letter-spacing:.05em;color:var(--cinza)}
+.g-grid p,.g-grid li{font-size:14px;margin:0 0 4px}.g-grid ol{padding-left:18px;margin:0}
+.cam{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin:6px 0}.cam span{background:#fff;border:1px solid #CBD5E1;border-radius:6px;padding:2px 7px;font-size:12.5px}.cam i{font-style:normal;color:#94A3B8}
+.g-grid a{color:var(--azul)}
+/* mini tela ilustrativa */
+.tela{border:1px solid #CBD5E1;border-radius:10px;overflow:hidden;background:#fff;font-size:11px;align-self:start}
+.tela .tb{background:#E2E8F0;padding:5px 8px;display:flex;gap:4px;align-items:center}.tela .tb i{width:7px;height:7px;border-radius:50%;background:#94A3B8;display:inline-block}.tela .tb span{margin-left:6px;color:#475569;font-size:10.5px}
+.tela .cp{display:grid;grid-template-columns:96px 1fr;min-height:120px}
+.tela .mn{background:#F1F5F9;padding:6px;display:flex;flex-direction:column;gap:3px}.tela .mn div{padding:3px 5px;border-radius:4px;color:#475569}.tela .mn .hl{background:#DBEAFE;color:#1E3A8A;font-weight:600;outline:2px solid #F59E0B}
+.tela .ct{padding:8px;display:flex;flex-direction:column;gap:5px}.tela .ct .ln{height:7px;background:#E2E8F0;border-radius:4px}
+.tela .ct .alvo{border:2px dashed #F59E0B;border-radius:6px;padding:4px 6px;background:#FFFBEB}.tela .ct .alvo small{display:block;color:#92400E;font-size:9.5px}.tela .ct .alvo b{font-family:ui-monospace,monospace;font-size:11px}
+.tela .lg{font-size:10px;color:#92400E;padding:0 8px 6px}
+.salvar-bar{position:sticky;bottom:0;background:rgba(243,244,246,.95);backdrop-filter:blur(4px);padding:12px 0;display:flex;gap:10px;align-items:center;flex-wrap:wrap;border-top:1px solid var(--borda)}
+.salvar-bar .btn.pri{background:var(--azul);border-color:var(--azul);color:#fff}
+.salvar-bar .st{font-size:13px;color:var(--cinza)}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#14171C;color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:30}.toast.on{opacity:1}
+#login{position:fixed;inset:0;background:var(--preto);display:flex;align-items:center;justify-content:center;padding:20px}
+#login form{background:#fff;border-radius:16px;padding:26px;width:100%;max-width:370px;display:flex;flex-direction:column;gap:12px;border-top:5px solid var(--verde)}
+#login h2{font:600 21px 'Space Grotesk',sans-serif;margin:0}#login p{margin:0;color:var(--cinza);font-size:14px}
+#login input{font:inherit;padding:10px 12px;border:1px solid #CBD0D8;border-radius:9px;width:100%}
+#login button{background:var(--azul);color:#fff;border:0;border-radius:10px;padding:11px;font:600 15px Inter,sans-serif;cursor:pointer}
+#login .er{color:#B91C1C;font-size:13px;min-height:1em}#login a{font-size:13px;color:var(--cinza);text-align:center}
+@media(max-width:860px){main{grid-template-columns:1fr}nav.idx{display:none}.g-grid{grid-template-columns:1fr}.resp{grid-template-columns:1fr 1fr}.resp button{grid-column:span 2}}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+</head><body>
+<div class="app">
+<div class="top"><div class="topin"><div><h1>Conta da academia</h1><p>Cadastro completo usado nos documentos, nas campanhas e na estrutura digital</p></div>
+<div class="acoes"><a href="index.html" class="pri">Voltar ao Hub de Gestão</a><button id="sair">Sair</button></div></div>
+<div class="prog"><span id="pct-txt">0% completo</span><div class="barra"><i id="pct-bar"></i></div></div></div>
+<main>
+<nav class="idx" id="idx"></nav>
+<div id="corpo">
+<div id="avisos"></div>
+
+<section class="blk" id="s-empresa"><h2>Empresa</h2><p class="aj">Dados oficiais, como estão no cartão CNPJ. Entram nos contratos e documentos.</p>
+<div class="fl">
+<label class="f">Razão social <span class="req">*</span><input data-k="razao"></label>
+<label class="f">Nome fantasia <span class="req">*</span><input data-k="fantasia"></label>
+<label class="f">Nome no contrato (maiúsculas)<input data-k="nome_contrato" placeholder="Ex.: POWER FIT"></label>
+<label class="f">CNPJ <span class="req">*</span><input data-k="cnpj" placeholder="00.000.000/0000-00" inputmode="numeric"></label>
+<label class="f">Inscrição municipal<input data-k="im"></label>
+<label class="f">Inscrição estadual<input data-k="ie" placeholder="Se houver"></label>
+<label class="f">Foro (comarca/UF) <span class="req">*</span><input data-k="comarca" placeholder="Confirmar com o advogado"></label>
+</div></section>
+
+<section class="blk" id="s-endereco"><h2>Endereço</h2><p class="aj">Digite o CEP e o resto se completa sozinho.</p>
+<div class="fl">
+<label class="f">CEP <span class="req">*</span><input data-k="cep" placeholder="00000-000" inputmode="numeric"></label>
+<label class="f">Rua / avenida <span class="req">*</span><input data-k="logradouro"></label>
+<label class="f">Número <span class="req">*</span><input data-k="numero"></label>
+<label class="f">Complemento<input data-k="complemento"></label>
+<label class="f">Bairro <span class="req">*</span><input data-k="bairro"></label>
+<label class="f">Cidade <span class="req">*</span><input data-k="cidade"></label>
+<label class="f">UF <span class="req">*</span><input data-k="uf" maxlength="2"></label>
+</div></section>
+
+<section class="blk" id="s-contato"><h2>Contato</h2><p class="aj">Canais oficiais da academia (não os pessoais).</p>
+<div class="fl">
+<label class="f">Telefone<input data-k="telefone"></label>
+<label class="f">WhatsApp da recepção <span class="req">*</span><input data-k="whatsapp"></label>
+<label class="f">E-mail <span class="req">*</span><input data-k="email" type="email"></label>
+<label class="f">Site<input data-k="site" placeholder="https://"></label>
+</div></section>
+
+<section class="blk" id="s-resp"><h2>Responsáveis</h2><p class="aj">Sócios, direção e gerência. Quem assina documentos e quem responde por cada área. Não informe CPF aqui.</p>
+<div id="resp-lista"></div><button class="mais" id="resp-add">+ Adicionar responsável</button></section>
+
+<section class="blk" id="s-marca"><h2>Marca</h2><p class="aj">Logo e cores usados nos documentos e nas peças.</p>
+<div class="logo-l"><div class="logo-prev" id="logo-prev">sem logo</div>
+<div style="display:flex;flex-direction:column;gap:8px"><button class="btn" id="logo-btn">Enviar logo</button><input type="file" id="logo-arq" accept="image/png,image/jpeg,image/webp" hidden>
+<div class="fl" style="grid-template-columns:repeat(2,150px)"><label class="f">Cor principal<input data-k="cor_principal" type="color" value="#000000"></label><label class="f">Cor de destaque<input data-k="cor_destaque" type="color" value="#B3F400"></label></div></div></div></section>
+
+<section class="blk" id="s-redes"><h2>Redes e presença online</h2><p class="aj">Coloque o @ ou o link completo. Deixe em branco o que não existir.</p>
+<div class="fl">
+<label class="f">Instagram <span class="req">*</span><input data-k="instagram" placeholder="@academia"></label>
+<label class="f">Facebook (página)<input data-k="facebook" placeholder="facebook.com/..."></label>
+<label class="f">TikTok<input data-k="tiktok" placeholder="@academia"></label>
+<label class="f">YouTube<input data-k="youtube"></label>
+<label class="f">LinkedIn (página da empresa)<input data-k="linkedin"></label>
+<label class="f">Perfil da Empresa no Google (link)<input data-k="google_perfil_link" placeholder="Link do Google Maps"></label>
+</div></section>
+
+<section class="blk" id="s-digital"><h2>Estrutura digital</h2><p class="aj">Marque se a academia tem cada item. Se tiver, informe o ID. Em cada item, "Como encontrar" explica o que é e onde achar. <b>Nunca informe senhas.</b></p>
+<div id="dig"></div></section>
+
+<section class="blk" id="s-operacao"><h2>Operação</h2><p class="aj">Horários, modalidades, metragem e público ficam no <b>Briefing</b> do Hub de Gestão, para não preencher duas vezes.</p>
+<a class="btn" href="index.html#briefing" style="text-decoration:none;display:inline-block">Abrir o Briefing no Hub</a></section>
+
+<div class="salvar-bar"><button class="btn pri" id="salvar">Salvar cadastro</button><span class="st" id="st"></span></div>
+</div></main></div>
+<div class="toast" id="toast"></div>
+<script>
+var CFG={hub:'matriz',tabelaGestores:'gestores'};   /* ao replicar: hub e tabela de gestores da academia */
+var TAB='contas_academia', SESSAO='gefit_conta_sessao';
+function $(i){return document.getElementById(i)}
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function toast(m){var t=$('toast');t.textContent=m;t.classList.add('on');setTimeout(function(){t.classList.remove('on')},2800)}
+function H(){return {apikey:SUPABASE_ANON_KEY,Authorization:'Bearer '+SUPABASE_ANON_KEY,'Content-Type':'application/json'}}
+function sb(p,o){o=o||{};o.headers=Object.assign(H(),o.headers||{});return fetch(SUPABASE_URL+'/rest/v1/'+p,o)}
+
+/* ---------------- estrutura digital: itens e orientações ---------------- */
+var DIG=[
+ {k:'meta_portfolio',t:'Portfólio empresarial da Meta',q:'Antigo Gerenciador de Negócios (Business Manager)',id:'ID do portfólio (cerca de 16 dígitos)',
+  oque:'É a "sede" da academia na Meta: reúne a Página do Facebook, o Instagram, as contas de anúncio, o pixel e as pessoas com acesso.',
+  uso:'Com o ID, a GeFit ou a agência pede acesso de parceiro, sem precisar da sua senha.',
+  passos:['Entre em business.facebook.com com o seu Facebook.','Clique na engrenagem (Configurações).','Abra "Informações do negócio": o ID aparece no topo.'],
+  cam:['business.facebook.com','Configurações','Informações do negócio','ID'],
+  naotem:'Se a Página e o Instagram estão só no seu perfil pessoal, a academia ainda não tem portfólio. Marque "Não tenho" e a GeFit orienta a criação.',
+  link:'https://business.facebook.com/settings/info',tela:{titulo:'Configurações do negócio',menu:['Usuários','Contas','Fontes de dados','Informações do negócio'],hl:3,rot:'ID do portfólio empresarial',num:'1234 5678 9012 3456'}},
+ {k:'meta_anuncios',t:'Conta de anúncios da Meta',q:'Onde ficam as campanhas e o cartão de pagamento dos anúncios',id:'ID da conta de anúncios',
+  oque:'É a conta que roda os anúncios no Facebook e no Instagram e onde fica a forma de pagamento.',
+  uso:'Para criar e acompanhar campanhas e medir quanto custa cada lead.',
+  passos:['Abra o Gerenciador de Anúncios (adsmanager.facebook.com).','O número aparece no menu da conta, no topo da tela, ao lado do nome.','Outro caminho: Configurações do negócio, Contas, Contas de anúncios.'],
+  cam:['Gerenciador de Anúncios','menu da conta (topo)','ID'],
+  naotem:'Se você só usa o botão "Impulsionar" do Instagram, existe uma conta de anúncios, mas ela pode estar no seu perfil pessoal. Marque "Não sei" que a GeFit confere com você.',
+  link:'https://adsmanager.facebook.com/',tela:{titulo:'Gerenciador de Anúncios',menu:['Campanhas','Conjuntos','Anúncios','Relatórios'],hl:-1,rot:'Conta: Academia · ID',num:'act 9876543210'}},
+ {k:'meta_pixel',t:'Pixel da Meta (conjunto de dados)',q:'Código que mede visitas e cadastros vindos dos anúncios',id:'ID do conjunto de dados (pixel)',
+  oque:'É um código instalado no site ou na página de cadastro que avisa a Meta quem visitou e quem virou lead. A Meta agora chama o pixel de "conjunto de dados".',
+  uso:'Para os anúncios encontrarem pessoas parecidas com quem já se cadastrou e para medir resultado.',
+  passos:['Abra o Gerenciador de Eventos (business.facebook.com/events_manager).','Clique em "Fontes de dados".','Escolha o conjunto de dados: o ID aparece abaixo do nome.'],
+  cam:['Gerenciador de Eventos','Fontes de dados','conjunto de dados','ID'],
+  naotem:'Se a academia não tem site ou página de cadastro com o código instalado, provavelmente não tem pixel. Marque "Não tenho".',
+  link:'https://business.facebook.com/events_manager',tela:{titulo:'Gerenciador de Eventos',menu:['Visão geral','Fontes de dados','Conversões','Configurações'],hl:1,rot:'Conjunto de dados · ID',num:'1122 3344 5566 778'}},
+ {k:'instagram_prof',t:'Instagram profissional',q:'Conta comercial ou de criador, necessária para anúncios e métricas',id:null,
+  oque:'É o Instagram no modo "profissional", que mostra estatísticas e pode ser ligado à conta de anúncios.',
+  uso:'Sem ele não dá para anunciar direito nem ver os números do perfil.',
+  passos:['No app, abra o perfil da academia.','Toque no menu (três tracinhos) e em "Tipo de conta e ferramentas".','Se aparecer "Mudar para conta profissional", a conta ainda é pessoal.'],
+  cam:['Perfil','menu ☰','Tipo de conta e ferramentas'],
+  naotem:'Dá para mudar em poucos minutos e não perde seguidores. Marque "Não tenho" que a GeFit orienta.',
+  link:'https://help.instagram.com/',tela:null},
+ {k:'facebook_pagina',t:'Página do Facebook',q:'Página da academia (não o perfil pessoal)',id:null,
+  oque:'É a página da empresa no Facebook, ligada ao Instagram e ao portfólio.',
+  uso:'É obrigatória para anunciar no Facebook e no Instagram.',
+  passos:['Procure o nome da academia no Facebook.','Se for uma página, aparece "Página" e o botão "Seguir". Se tiver "Adicionar amigo", é perfil pessoal.'],
+  cam:['Facebook','busca pelo nome','Página'],
+  naotem:'Marque "Não tenho" e a GeFit orienta a criação ligada ao portfólio.',link:'https://www.facebook.com/pages/create',tela:null},
+ {k:'google_ads',t:'Google Ads',q:'Anúncios na busca do Google e no YouTube',id:'ID do cliente (formato 123-456-7890)',
+  oque:'É a conta de anúncios do Google: quem pesquisa "academia perto de mim" pode ver a sua.',
+  uso:'Para campanhas de busca e para ligar ao Perfil da Empresa no Google.',
+  passos:['Entre em ads.google.com.','O ID aparece no canto superior direito, ou ao clicar na sua foto de perfil.','Ele também vem nos e-mails e nas faturas do Google Ads.'],
+  cam:['ads.google.com','foto do perfil (canto superior direito)','ID do cliente'],
+  naotem:'Se a academia nunca anunciou no Google, marque "Não tenho".',link:'https://support.google.com/google-ads/answer/1704344?hl=pt-BR',tela:{titulo:'Google Ads',menu:['Visão geral','Campanhas','Metas','Ferramentas'],hl:-1,rot:'Canto superior direito · ID do cliente',num:'123-456-7890'}},
+ {k:'google_perfil',t:'Perfil da Empresa no Google',q:'Antigo Google Meu Negócio: ficha no Google e no Maps',id:null,
+  oque:'É a ficha que aparece no Google e no Maps com endereço, horário, fotos e avaliações.',
+  uso:'Avaliações e fotos atualizadas trazem visitas. Também liga ao Google Ads.',
+  passos:['Entre no Google com a conta da academia.','Pesquise o nome da academia.','Se aparecer o painel "Seu Perfil da Empresa", você é administrador.'],
+  cam:['google.com','busca pelo nome','Seu Perfil da Empresa'],
+  naotem:'Se a ficha existe mas ninguém da academia administra, marque "Não sei": dá para reivindicar.',link:'https://business.google.com/',tela:null},
+ {k:'whatsapp',t:'WhatsApp da academia',q:'Comum, Business (app) ou API oficial',id:null,opcoes:['WhatsApp comum','WhatsApp Business (app)','API oficial (via plataforma de atendimento)'],
+  oque:'O WhatsApp Business é o app gratuito para empresas (ícone com a letra B). A API oficial é usada por plataformas de atendimento, bots e CRMs.',
+  uso:'Define que automações e integrações a academia pode usar no atendimento.',
+  passos:['Veja o ícone do app no celular da recepção: com "B" é o Business.','Se o atendimento passa por um sistema com vários atendentes no computador, provavelmente é a API.'],
+  cam:['celular da recepção','ícone do app'],naotem:'Marque "Não sei" que a GeFit confere.',link:'https://business.whatsapp.com/',tela:null},
+ {k:'site',t:'Site e domínio',q:'Endereço próprio da academia na internet',id:'Endereço do site (domínio)',
+  oque:'O domínio é o endereço, como academia.com.br. O site é a página que abre nele.',
+  uso:'Para páginas de cadastro, pixel e e-mail profissional.',
+  passos:['Abra o site e copie o endereço da barra do navegador.','Anote quem administra (agência, sobrinho, a própria academia).'],
+  cam:['navegador','barra de endereço'],naotem:'Marque "Não tenho".',link:'https://registro.br/',tela:null},
+ {k:'sistema_gestao',t:'Sistema de gestão',q:'Onde ficam matrículas, contratos e financeiro',id:null,opcoes:['SCA','EVO','Tecnofit','Next Fit','Pacto','Outro'],
+  oque:'É o sistema onde a recepção faz matrícula, contrato, cobrança e controle de acesso.',
+  uso:'Define como os contratos (termo de matrícula, personal) são colados e assinados.',
+  passos:['Pergunte à recepção qual sistema usa para matricular.'],cam:['recepção'],naotem:'Marque "Não sei".',link:null,tela:null}
+];
+
+function telaHTML(t){if(!t)return '';var mn=t.menu.map(function(m,i){return '<div'+(i===t.hl?' class="hl"':'')+'>'+esc(m)+'</div>'}).join('');
+ return '<div class="tela" aria-label="Ilustração de onde encontrar"><div class="tb"><i></i><i></i><i></i><span>'+esc(t.titulo)+'</span></div><div class="cp"><div class="mn">'+mn+'</div><div class="ct"><div class="alvo"><small>'+esc(t.rot)+'</small><b>'+esc(t.num)+'</b></div><div class="ln"></div><div class="ln" style="width:70%"></div><div class="ln" style="width:85%"></div></div></div><div class="lg">Ilustração: o destaque mostra onde fica o número.</div></div>'}
+function digHTML(){return DIG.map(function(d){
+ var campo=d.opcoes?'<label class="f campo">Qual?<select data-k="'+d.k+'_qual"><option value="">Escolher</option>'+d.opcoes.map(function(o){return '<option>'+esc(o)+'</option>'}).join('')+'</select></label>'
+   :(d.id?'<label class="f campo" data-dep="'+d.k+'">'+esc(d.id)+'<input data-k="'+d.k+'_id"></label>':'');
+ return '<div class="it" id="it-'+d.k+'"><div class="it-h"><div><b>'+esc(d.t)+'</b><div class="q">'+esc(d.q)+'</div></div><div class="seg" data-seg="'+d.k+'"><button data-v="tem">Tenho</button><button data-v="nao">Não tenho</button><button data-v="naosei">Não sei</button></div></div>'+campo+
+ '<details class="guia"><summary>Como encontrar · o que é isso?</summary><div class="g-grid"><div><h5>O que é</h5><p>'+esc(d.oque)+'</p><h5>Para que serve</h5><p>'+esc(d.uso)+'</p><h5>Onde encontrar</h5><div class="cam">'+d.cam.map(esc).map(function(c){return '<span>'+c+'</span>'}).join('<i>›</i>')+'</div><ol>'+d.passos.map(function(p){return '<li>'+esc(p)+'</li>'}).join('')+'</ol><h5>Não tem ou não sabe?</h5><p>'+esc(d.naotem)+'</p>'+(d.link?'<p><a href="'+d.link+'" target="_blank" rel="noopener">Abrir a página oficial ↗</a></p>':'')+'</div>'+telaHTML(d.tela)+'</div></details></div>'}).join('')}
+
+/* ---------------- dados ---------------- */
+var ACAD=null,USER=null,DADOS={},MODO='banco';
+var OBRIG=['razao','fantasia','cnpj','comarca','cep','logradouro','numero','bairro','cidade','uf','whatsapp','email','instagram'];
+function respHTML(r,i){return '<div class="resp" data-i="'+i+'"><label class="f">Nome<input data-r="nome" value="'+esc(r.nome)+'"></label><label class="f">Cargo<input data-r="cargo" value="'+esc(r.cargo)+'" placeholder="Sócio, diretor..."></label><label class="f">WhatsApp<input data-r="whats" value="'+esc(r.whats)+'"></label><label class="f">E-mail<input data-r="email" value="'+esc(r.email)+'"></label><button title="Remover" data-rm="'+i+'">✕</button></div>'}
+function lerTela(){var d=Object.assign({},DADOS);document.querySelectorAll('[data-k]').forEach(function(e){d[e.dataset.k]=e.value.trim()});
+ d.responsaveis=[].map.call(document.querySelectorAll('#resp-lista .resp'),function(r){var o={};r.querySelectorAll('[data-r]').forEach(function(e){o[e.dataset.r]=e.value.trim()});return o}).filter(function(o){return o.nome||o.cargo||o.whats||o.email});
+ document.querySelectorAll('[data-seg]').forEach(function(s){var b=s.querySelector('.on');d[s.dataset.seg]=b?b.dataset.v:''});return d}
+function porTela(d){document.querySelectorAll('[data-k]').forEach(function(e){if(d[e.dataset.k]!=null&&d[e.dataset.k]!=='')e.value=d[e.dataset.k]});
+ var rs=(d.responsaveis&&d.responsaveis.length)?d.responsaveis:[{}];$('resp-lista').innerHTML=rs.map(respHTML).join('');
+ document.querySelectorAll('[data-seg]').forEach(function(s){s.querySelectorAll('button').forEach(function(b){b.classList.toggle('on',b.dataset.v===d[s.dataset.seg])})});
+ $('logo-prev').innerHTML=d.logo?'<img src="'+d.logo+'" alt="Logo">':'sem logo';deps()}
+function deps(){DIG.forEach(function(x){var s=document.querySelector('[data-seg="'+x.k+'"] .on');var c=document.querySelector('#it-'+x.k+' .campo');if(c)c.style.display=(s&&s.dataset.v==='tem')?'':'none'})}
+function pct(d){var tot=OBRIG.length+1+DIG.length,ok=OBRIG.filter(function(k){return d[k]}).length+((d.responsaveis||[]).some(function(r){return r.nome})?1:0)+DIG.filter(function(x){return d[x.k]}).length;return Math.round(ok*100/tot)}
+var SECOES=[['s-empresa','Empresa',['razao','fantasia','cnpj','comarca']],['s-endereco','Endereço',['cep','logradouro','numero','bairro','cidade','uf']],['s-contato','Contato',['whatsapp','email']],['s-resp','Responsáveis',['_resp']],['s-marca','Marca',[]],['s-redes','Redes',['instagram']],['s-digital','Estrutura digital',['_dig']],['s-operacao','Operação',[]]];
+function atualizarProg(){var d=lerTela(),p=pct(d);$('pct-txt').textContent=p+'% completo';$('pct-bar').style.width=p+'%';
+ $('idx').innerHTML=SECOES.map(function(s){var falta=s[2].filter(function(k){if(k==='_resp')return !(d.responsaveis||[]).some(function(r){return r.nome});if(k==='_dig')return DIG.some(function(x){return !d[x.k]});return !d[k]}).length;
+  return '<a href="#'+s[0]+'">'+s[1]+'<span class="m'+(s[2].length&&!falta?' ok':'')+'">'+(s[2].length?(falta?'falta':'✓'):'')+'</span></a>'}).join('')}
+
+function chaveLocal(){return 'gefit_conta_'+ACAD}
+function carregar(){return sb(TAB+'?academia_id=eq.'+encodeURIComponent(ACAD)+'&select=dados').then(function(r){if(!r.ok)throw new Error('sem tabela');return r.json()})
+ .then(function(r){MODO='banco';var d=(r[0]&&r[0].dados)||null;if(d)return d;var l=lerLocal();if(Object.keys(l).length)MODO='local';return l})
+ .catch(function(){MODO='local';return lerLocal()})}
+function lerLocal(){try{return JSON.parse(localStorage.getItem(chaveLocal())||'{}')||{}}catch(e){return {}}}
+function salvar(){var d=lerTela();d.logo=DADOS.logo||'';var p=pct(d);DADOS=d;
+ var corpo={academia_id:ACAD,hub:CFG.hub,dados:d,completo_pct:p,atualizado_por:USER.id,atualizado_em:new Date().toISOString()};
+ var local=function(){try{localStorage.setItem(chaveLocal(),JSON.stringify(d));}catch(e){}MODO='local';avisos();toast('Salvo neste navegador (cadastro em implantação).');$('st').textContent='Salvo neste navegador às '+new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})};
+ sb(TAB+'?on_conflict=academia_id',{method:'POST',headers:{Prefer:'resolution=merge-duplicates'},body:JSON.stringify(corpo)}).then(function(r){if(!r.ok)throw new Error();MODO='banco';avisos();try{localStorage.removeItem(chaveLocal())}catch(e){}toast('Cadastro salvo.');$('st').textContent='Salvo às '+new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}).catch(local)}
+function avisos(){$('avisos').innerHTML=(MODO==='local'?'<div class="aviso local"><b>Cadastro em implantação.</b> Por enquanto, o que você preencher fica salvo só neste navegador. Assim que a GeFit liberar, os dados passam a valer em todos os computadores e nos documentos.</div>':'')+
+ '<div class="aviso info">Preencha tudo uma vez: estes dados entram nos contratos, nas minutas, nas campanhas e na configuração dos anúncios. Os campos com <b style="color:#B45309">*</b> são os mais importantes.</div>'}
+
+/* CEP automático */
+function cep(){var v=(document.querySelector('[data-k=cep]').value||'').replace(/\D/g,'');if(v.length!==8)return;
+ fetch('https://viacep.com.br/ws/'+v+'/json/').then(function(r){return r.json()}).then(function(j){if(j.erro)return;[['logradouro','logradouro'],['bairro','bairro'],['cidade','localidade'],['uf','uf']].forEach(function(p){var e=document.querySelector('[data-k='+p[0]+']');if(e&&!e.value)e.value=j[p[1]]||''});atualizarProg()}).catch(function(){})}
+
+/* ---------------- acesso (mesmo login do Hub, só leitura) ---------------- */
+function aceita(u){return u&&(u.role==='gestor'||u.role==='admin')}
+function entrar(u){USER=u;try{sessionStorage.setItem(SESSAO,JSON.stringify({id:u.id}))}catch(e){}
+ var ac=new URLSearchParams(location.search).get('ac');ACAD=(u.role==='admin'&&ac)?ac:u.academia_id;
+ document.documentElement.classList.add('ok');
+ $('dig').innerHTML=digHTML();
+ carregar().then(function(d){DADOS=d;porTela(d);avisos();atualizarProg()})}
+function login(){var w=document.createElement('div');w.id='login';w.innerHTML='<form><h2>Conta da academia</h2><p>Acesso da direção. Use o mesmo e-mail e senha do Hub de Gestão.</p><input type="email" id="le" placeholder="E-mail" required autocomplete="username"><input type="password" id="ls" placeholder="Senha" required autocomplete="current-password"><div class="er" id="ler"></div><button>Entrar</button><a href="index.html">Voltar ao Hub de Gestão</a></form>';document.body.appendChild(w);
+ w.querySelector('form').onsubmit=function(ev){ev.preventDefault();sb(CFG.tabelaGestores+'?email=eq.'+encodeURIComponent($('le').value.trim().toLowerCase())+'&senha_hash=eq.'+encodeURIComponent($('ls').value)+'&ativo=eq.true&select=id,nome,role,academia_id').then(function(r){return r.json()}).then(function(r){if(!aceita(r[0])){$('ler').textContent='E-mail ou senha incorretos, ou acesso restrito à direção.';return}w.remove();entrar(r[0])}).catch(function(){$('ler').textContent='Não foi possível verificar agora.'})}}
+(function(){var uid=new URLSearchParams(location.search).get('uid');var s=null;try{s=JSON.parse(sessionStorage.getItem(SESSAO)||'null')}catch(e){}var id=uid||(s&&s.id);
+ if(!id){login();return}
+ sb(CFG.tabelaGestores+'?id=eq.'+encodeURIComponent(id)+'&ativo=eq.true&select=id,nome,role,academia_id').then(function(r){return r.json()}).then(function(r){aceita(r[0])?entrar(r[0]):login()}).catch(login)})();
+
+/* ---------------- eventos ---------------- */
+document.addEventListener('input',function(e){if(e.target.closest('.app'))atualizarProg()});
+document.addEventListener('click',function(e){var b=e.target.closest('[data-seg] button');if(b){var s=b.parentNode;var era=b.classList.contains('on');s.querySelectorAll('button').forEach(function(x){x.classList.remove('on')});if(!era)b.classList.add('on');deps();atualizarProg();return}
+ var rm=e.target.closest('[data-rm]');if(rm){rm.closest('.resp').remove();if(!document.querySelector('#resp-lista .resp'))$('resp-lista').innerHTML=respHTML({},0);atualizarProg()}});
+$('resp-add').onclick=function(){$('resp-lista').insertAdjacentHTML('beforeend',respHTML({},Date.now()))};
+document.querySelector('[data-k=cep]').addEventListener('blur',cep);
+$('logo-btn').onclick=function(){$('logo-arq').click()};
+$('logo-arq').onchange=function(){var f=this.files[0];if(!f)return;var r=new FileReader();r.onload=function(){var img=new Image();img.onload=function(){var m=400,s=Math.min(1,m/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);c.getContext('2d').drawImage(img,0,0,c.width,c.height);DADOS.logo=c.toDataURL('image/png');$('logo-prev').innerHTML='<img src="'+DADOS.logo+'" alt="Logo">';toast('Logo carregado. Clique em Salvar cadastro.')};img.src=r.result};r.readAsDataURL(f);this.value=''};
+$('salvar').onclick=salvar;
+$('sair').onclick=function(){try{sessionStorage.removeItem(SESSAO)}catch(e){}location.href='index.html'};
+</script>
+</body></html>
